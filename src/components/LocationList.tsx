@@ -1,68 +1,71 @@
 'use client';
 
-import { Location } from '@/types/database';
+import { categoryColor, categoryLabel } from '@/lib/categories';
+import { MapLocation } from '@/types/database';
 
 interface LocationListProps {
-  locations: Location[];
-  selectedLocation: Location | null;
-  onLocationSelect: (location: Location) => void;
+  locations: MapLocation[];
+  selectedId: string | null;
+  onLocationSelect: (location: MapLocation) => void;
   loading: boolean;
+  emptyMessage: string;
 }
 
 export default function LocationList({
   locations,
-  selectedLocation,
+  selectedId,
   onLocationSelect,
-  loading
+  loading,
+  emptyMessage,
 }: LocationListProps) {
   if (loading) {
     return (
-      <div className="space-y-4">
-        <h2 className="text-xl font-semibold text-gray-900">Locations</h2>
-        <div className="animate-pulse space-y-4">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-20 bg-gray-200 rounded"></div>
-          ))}
-        </div>
+      <div className="space-y-3" aria-hidden="true">
+        {[0, 1, 2, 3].map((item) => (
+          <div key={item} className="h-24 animate-pulse rounded-2xl bg-white" />
+        ))}
       </div>
     );
   }
 
-  if (!Array.isArray(locations) || locations.length === 0) {
+  if (locations.length === 0) {
     return (
-      <div className="space-y-4">
-        <h2 className="text-xl font-semibold text-gray-900">Locations</h2>
-        <p className="text-gray-500">No locations found</p>
+      <div className="rounded-2xl border border-dashed border-mist bg-white/70 px-4 py-8 text-center">
+        <p className="font-semibold text-ink">Nothing matches</p>
+        <p className="mt-2 text-sm leading-6 text-ink/70">{emptyMessage}</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-gray-900">Locations</h2>
-      <div className="space-y-4">
-        {Array.isArray(locations) && locations.map((location) => (
-          <div
-            key={location.id}
-            className={`p-4 rounded-lg cursor-pointer transition-colors ${
-              selectedLocation?.id === location.id
-                ? 'bg-blue-50 border border-blue-200'
-                : 'bg-gray-50 hover:bg-gray-100'
-            }`}
-            onClick={() => onLocationSelect(location)}
-          >
-            <h3 className="font-medium text-gray-900">{location.title}</h3>
-            {location.description && (
-              <p className="mt-1 text-sm text-gray-500 line-clamp-2">
-                {location.description}
-              </p>
-            )}
-            {location.address && (
-              <p className="mt-1 text-sm text-gray-500">{location.address}</p>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
+    <ul className="space-y-2">
+      {locations.map((location) => {
+        const selected = location.id === selectedId;
+        return (
+          <li key={location.id}>
+            <button
+              type="button"
+              onClick={() => onLocationSelect(location)}
+              aria-pressed={selected}
+              className={`w-full rounded-2xl border px-4 py-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine ${
+                selected ? 'border-pine bg-white shadow-card' : 'border-transparent bg-white/80 hover:border-mist hover:bg-white'
+              }`}
+            >
+              <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-ink/55">
+                <span
+                  className="inline-block h-2.5 w-2.5 rounded-full"
+                  style={{ background: categoryColor(location.category) }}
+                  aria-hidden="true"
+                />
+                {categoryLabel(location.category)}
+                {location.neighborhood ? ` · ${location.neighborhood}` : ''}
+              </span>
+              <span className="mt-1 block font-semibold text-ink">{location.title}</span>
+              <span className="mt-1 block line-clamp-2 text-sm leading-5 text-ink/70">{location.description}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
-} 
+}

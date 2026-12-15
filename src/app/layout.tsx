@@ -1,60 +1,60 @@
-import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
-import "./globals.css";
-import Link from "next/link";
+import type { Metadata, Viewport } from 'next';
+import { Fraunces, Source_Sans_3 } from 'next/font/google';
+import Link from 'next/link';
+import SiteHeader from '@/components/SiteHeader';
+import './globals.css';
 
-const inter = Inter({ 
-  subsets: ["latin"],
+const sans = Source_Sans_3({
+  subsets: ['latin'],
+  weight: ['400', '600', '700'],
   display: 'swap',
-  preload: true,
-  fallback: ['system-ui', 'arial'],
-  variable: '--font-inter',
+  variable: '--font-sans',
+});
+
+const serif = Fraunces({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-serif',
 });
 
 export const viewport: Viewport = {
-  width: "device-width",
+  width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export const metadata: Metadata = {
-  title: "CultureMap KC",
-  description: "Explore Kansas City's cultural landmarks and venues",
-  other: {
-    "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://api.mapbox.com; style-src 'self' 'unsafe-inline' https://api.mapbox.com; img-src 'self' data: https://*.mapbox.com; connect-src 'self' https://*.mapbox.com https://*.supabase.co;",
+  title: {
+    default: 'CultureMap KC',
+    template: '%s | CultureMap KC',
   },
+  description: 'A community map of museums, galleries, music venues, theaters, murals, and historic places in Kansas City.',
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${inter.className}`}>
-      <head>
-        <link
-          href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css"
-          rel="stylesheet"
-          crossOrigin="anonymous"
-        />
-      </head>
-      <body>
-        <header className="bg-white shadow-md">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between h-16">
-              <div className="flex">
-                <div className="flex-shrink-0 flex items-center">
-                  <Link href="/" className="text-2xl font-bold text-gray-900">
-                    CultureMap KC
-                  </Link>
-                </div>
-              </div>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+      <body className="min-h-screen font-sans text-ink antialiased">
+        <a
+          href="#content"
+          className="absolute left-4 top-4 z-50 -translate-y-24 rounded-full bg-pine px-4 py-2 text-sm font-semibold text-foam focus:translate-y-0"
+        >
+          Skip to content
+        </a>
+        <SiteHeader />
+        <main id="content">{children}</main>
+        <footer className="border-t border-mist/80">
+          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-8 text-sm leading-6 text-ink/70 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <p>CultureMap KC, a community map of cultural places in Kansas City.</p>
+            <div className="flex gap-4 font-semibold">
+              <Link href="/about" className="text-pine hover:underline">
+                About the demo
+              </Link>
+              <Link href="/submit" className="text-pine hover:underline">
+                Suggest a place
+              </Link>
             </div>
           </div>
-        </header>
-        <main>{children}</main>
+        </footer>
       </body>
     </html>
   );

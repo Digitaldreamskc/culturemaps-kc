@@ -1,301 +1,220 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import mapboxgl from 'mapbox-gl';
-import { supabase } from '@/lib/supabase';
-import { Location, LocationCategory } from '@/types/database';
-import { useSearchParams } from 'next/navigation';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import PlacePlot from '@/components/PlacePlot';
+import { categoryColor } from '@/lib/categories';
+import { MapLocation } from '@/types/database';
 
-// Kansas City coordinates
-const KC_CENTER: [number, number] = [-94.5786, 39.0997];
-const INITIAL_ZOOM = 12;
-
-// Initialize Mapbox
-const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-
-console.log('Mapbox Token:', mapboxToken ? 'Token exists' : 'Token missing');
-
-if (!mapboxToken) {
-  console.error('Mapbox token is missing. Please add NEXT_PUBLIC_MAPBOX_TOKEN to your .env.local file');
-}
-
-// Only set the access token if it exists
-if (mapboxToken) {
-  mapboxgl.accessToken = mapboxToken;
-}
-
-// Configure Mapbox options
-const mapboxOptions: Partial<mapboxgl.MapOptions> = {
-  style: 'mapbox://styles/mapbox/streets-v12',
-  center: KC_CENTER,
-  zoom: INITIAL_ZOOM,
-  attributionControl: true,
-  preserveDrawingBuffer: true,
-  cooperativeGestures: true,
-  failIfMajorPerformanceCaveat: false,
-  renderWorldCopies: true,
-  antialias: true,
-  maxZoom: 18,
-  minZoom: 2,
-  pitchWithRotate: true,
-  dragRotate: true,
-  dragPan: true,
-  keyboard: true,
-  doubleClickZoom: true,
-  touchZoomRotate: true,
-  trackResize: true,
-  transformRequest: (url, resourceType) => {
-    if (resourceType === 'Style' || resourceType === 'Source') {
-      return {
-        url,
-        headers: {
-          'Cache-Control': 'no-cache',
-          'Pragma': 'no-cache',
-        },
-        credentials: 'same-origin',
-      } as mapboxgl.RequestParameters;
-    }
-    return {
-      url,
-      headers: {},
-      credentials: 'same-origin',
-    } as mapboxgl.RequestParameters;
-  },
-};
-
-// Custom marker colors based on category
-const categoryColors: Record<string, string> = {
-  mural: '#FF6B6B',
-  music_venue: '#4ECDC4',
-  museum: '#45B7D1',
-  historic_place: '#96CEB4',
-  gallery: '#FFEEAD',
-  theater: '#D4A5A5',
-  other: '#9B9B9B'
-};
+const OPENFREEMAP_STYLE = 'https://tiles.openfreemap.org/styles/bright';
+const KC_CENTER: [number, number] = [-94.585, 39.07];
+const INITIAL_ZOOM = 11;
 
 interface CultureMapProps {
-  onLocationSelect?: (location: Location) => void;
+  locations: MapLocation[];
+  selectedId: string | null;
+  onSelect: (location: MapLocation) => void;
 }
 
-// Add custom marker creation function
-const createCustomMarker = (location: Location) => {
-  const el = document.createElement('div');
-  el.className = 'marker';
-  
-  if (location.custom_icon_url) {
-    // Create image marker
-    const img = document.createElement('img');
-    img.src = location.custom_icon_url;
-    img.className = 'w-8 h-8 rounded-full object-cover border-2 border-white shadow-md';
-    img.alt = `${location.title} icon`;
-    el.appendChild(img);
-  } else {
-    // Create default colored marker
-    el.style.backgroundColor = categoryColors[location.category] || categoryColors.other;
-    el.style.width = '24px';
-    el.style.height = '24px';
-    el.style.borderRadius = '50%';
-    el.style.border = '2px solid white';
-    el.style.boxShadow = '0 2px 4px rgba(0,0,0,0.3)';
-  }
+function markerOffsets(locations: MapLocation[]) {
+  const groups = new globalThis.Map<string, string[]>();
+  locations.forEach((location) => {
+    const key = `${location.latitude.toFixed(3)},${location.longitude.toFixed(3)}`;
+    const group = groups.get(key) ?? [];
+    group.push(location.id);
+    groups.set(key, group);
+  });
 
-  return el;
-};
+  const ring: [number, number][] = [
+    [0, 0],
+    [18, 0],
+    [-18, 0],
+    [0, 16],
+    [14, 14],
+    [-14, 14],
+  ];
+  const offsets = new globalThis.Map<string, [number, number]>();
+  groups.forEach((ids) => {
+    ids.forEach((id, index) => {
+      offsets.set(id, ring[index] ?? [0, index * 8]);
+    });
+  });
+  return offsets;
+}
 
-export default function CultureMap({ onLocationSelect }: CultureMapProps) {
-  const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<mapboxgl.Map | null>(null);
-  const markersRef = useRef<{ [key: string]: mapboxgl.Marker }>({});
-  const popupsRef = useRef<{ [key: string]: mapboxgl.Popup }>({});
-  const [locations, setLocations] = useState<Location[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [mapLoaded, setMapLoaded] = useState(false);
-  const searchParams = useSearchParams();
-  const category = searchParams.get('category') as LocationCategory | null;
+function hasPin(location: MapLocation) {
+  return Number.isFinite(location.latitude) && Number.isFinite(location.longitude) && !(location.latitude === 0 && location.longitude === 0);
+}
 
-  // Fetch locations from Supabase
+export default function CultureMap({ locations, selectedId, onSelect }: CultureMapProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<import('maplibre-gl').Map | null>(null);
+  const markersRef = useRef<globalThis.Map<string, import('maplibre-gl').Marker>>(new globalThis.Map());
+  const locationsRef = useRef(locations);
+  const onSelectRef = useRef(onSelect);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
+
+  locationsRef.current = locations;
+  onSelectRef.current = onSelect;
+
   useEffect(() => {
-    async function fetchLocations() {
-      try {
-        console.log('Fetching locations...');
-        setLoading(true);
-        let query = supabase
-          .from('locations')
-          .select('*')
-          .order('created_at', { ascending: false });
+    let disposed = false;
+    let map: import('maplibre-gl').Map | null = null;
+    const markers = markersRef.current;
+    const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+    let usingMapbox = Boolean(token);
+    let switched = false;
 
-        // Add category filter if specified
-        if (category) {
-          query = query.eq('category', category);
-        }
+    const timer = window.setTimeout(() => {
+      if (!disposed) setStatus((current) => (current === 'loading' ? 'fallback' : current));
+    }, 12000);
 
-        const { data, error } = await query;
+    (async () => {
+      const maplibregl = await import('maplibre-gl');
+      if (disposed || !containerRef.current) return;
+      maplibregl.setWorkerUrl('/maplibre-gl-worker.js');
+      const container = containerRef.current;
+      container.style.position = 'relative';
+      container.style.width = '100%';
+      container.style.height = '100%';
 
-        if (error) throw error;
-        console.log('Locations fetched:', data?.length || 0);
-        setLocations(data || []);
-      } catch (err) {
-        console.error('Error fetching locations:', err);
-        setError('Failed to load locations');
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchLocations();
-  }, [category]);
-
-  // Initialize map
-  useEffect(() => {
-    if (!mapContainerRef.current || mapRef.current || !mapboxToken) return;
-
-    console.log('Initializing map...');
-    try {
-      const map = new mapboxgl.Map({
-        container: mapContainerRef.current,
-        ...mapboxOptions
+      map = new maplibregl.Map({
+        container,
+        style: token
+          ? `https://api.mapbox.com/styles/v1/mapbox/streets-v12?access_token=${encodeURIComponent(token)}`
+          : OPENFREEMAP_STYLE,
+        center: KC_CENTER,
+        zoom: INITIAL_ZOOM,
       });
-
-      map.on('load', () => {
-        console.log('Map loaded successfully');
-        setMapLoaded(true);
-      });
-
-      map.on('error', (e) => {
-        console.error('Map error:', e);
-        setError('Failed to load map');
-      });
-
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
       mapRef.current = map;
 
-      return () => {
-        if (mapRef.current) {
-          mapRef.current.remove();
-          mapRef.current = null;
-        }
-      };
-    } catch (err) {
-      console.error('Error initializing map:', err);
-      setError('Failed to initialize map');
-    }
-  }, [mapboxToken]);
-
-  // Add markers when map is loaded and locations are available
-  useEffect(() => {
-    if (!mapRef.current || !mapLoaded || loading || !Array.isArray(locations) || locations.length === 0) {
-      console.log('Skipping marker creation:', {
-        mapExists: !!mapRef.current,
-        mapLoaded,
-        loading,
-        locationsLength: locations?.length
+      map.on('load', () => {
+        if (disposed) return;
+        window.clearTimeout(timer);
+        map?.resize();
+        setStatus('ready');
       });
-      return;
-    }
 
-    console.log('Adding markers...');
-    // Clean up existing markers and popups
-    Object.values(markersRef.current).forEach(marker => marker.remove());
-    markersRef.current = {};
-    Object.values(popupsRef.current).forEach(popup => popup.remove());
-    popupsRef.current = {};
-
-    // Add new markers
-    locations.forEach((location: Location) => {
-      if (!location.latitude || !location.longitude) {
-        console.log('Skipping location due to missing coordinates:', location.title);
-        return;
-      }
-
-      try {
-        const marker = new mapboxgl.Marker()
-          .setLngLat([location.longitude, location.latitude])
-          .addTo(mapRef.current!);
-
-        const popup = new mapboxgl.Popup({
-          offset: 25,
-          closeButton: true,
-          closeOnClick: false,
-          maxWidth: '300px',
-          anchor: 'bottom',
-          className: 'custom-popup',
-          focusAfterOpen: false
-        }).setHTML(`
-          <div style="padding: 16px; min-width: 300px; min-height: 200px; background: white;">
-            <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 8px; color: #1a1a1a;">
-              ${location.title}
-            </h3>
-            ${location.description ? `
-              <p style="font-size: 14px; color: #666; margin-bottom: 12px; line-height: 1.5;">
-                ${location.description}
-              </p>
-            ` : ''}
-            <div style="font-size: 14px; color: #666;">
-              ${location.address ? `
-                <div style="margin-bottom: 8px;">
-                  <strong style="color: #333;">Address:</strong> ${location.address}
-                </div>
-              ` : ''}
-              ${location.website ? `
-                <div style="margin-bottom: 8px;">
-                  <strong style="color: #333;">Website:</strong> 
-                  <a href="${location.website}" target="_blank" rel="noopener noreferrer" 
-                     style="color: #2563eb; text-decoration: none; hover: underline;">
-                    Visit Website
-                  </a>
-                </div>
-              ` : ''}
-              ${location.phone ? `
-                <div style="margin-bottom: 8px;">
-                  <strong style="color: #333;">Phone:</strong> ${location.phone}
-                </div>
-              ` : ''}
-            </div>
-          </div>
-        `);
-
-        marker.setPopup(popup);
-        markersRef.current[location.id] = marker;
-        popupsRef.current[location.id] = popup;
-
-        marker.getElement().addEventListener('click', () => {
-          if (onLocationSelect) {
-            onLocationSelect(location);
-          }
-        });
-      } catch (err) {
-        console.error('Error adding marker for location:', location.title, err);
-      }
+      map.on('error', (event) => {
+        const mapError = event.error as { message?: string; status?: number } | undefined;
+        const message = String(mapError?.message || '');
+        const code = mapError?.status;
+        const authFailure = code === 401 || code === 403 || /token|unauthorized|forbidden/i.test(message);
+        if (usingMapbox && authFailure && !switched && map) {
+          switched = true;
+          usingMapbox = false;
+          map.setStyle(OPENFREEMAP_STYLE);
+          return;
+        }
+        if (/worker failed|webgl|failed to initialize/i.test(message)) {
+          window.clearTimeout(timer);
+          setStatus('fallback');
+        }
+      });
+    })().catch(() => {
+      if (!disposed) setStatus('fallback');
     });
-    console.log('Markers added successfully');
-  }, [locations, loading, mapLoaded, onLocationSelect]);
 
-  if (error) {
-    return (
-      <div className="w-full h-screen flex items-center justify-center bg-gray-100">
-        <div className="text-center">
-          <div className="text-red-600 text-lg font-semibold mb-2">Error</div>
-          <p className="text-gray-600">{error}</p>
-        </div>
-      </div>
-    );
-  }
+    const observer = new ResizeObserver(() => {
+      mapRef.current?.resize();
+    });
+    if (containerRef.current) observer.observe(containerRef.current);
 
-  if (loading || !mapLoaded) {
-    return (
-      <div className="w-full h-screen flex items-center justify-center bg-gray-100">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto"></div>
-          <p className="mt-4 text-gray-600">
-            {loading ? 'Loading locations...' : 'Loading map...'}
-          </p>
-        </div>
-      </div>
-    );
-  }
+    return () => {
+      disposed = true;
+      window.clearTimeout(timer);
+      observer.disconnect();
+      markers.forEach((marker) => marker.remove());
+      markers.clear();
+      map?.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || status !== 'ready') return;
+    let cancelled = false;
+
+    (async () => {
+      const maplibregl = await import('maplibre-gl');
+      if (cancelled) return;
+
+      markersRef.current.forEach((marker) => marker.remove());
+      markersRef.current.clear();
+
+      const pinned = locations.filter(hasPin);
+      const offsets = markerOffsets(pinned);
+
+      pinned.forEach((location) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'culture-marker';
+        button.dataset.id = location.id;
+        button.style.background = categoryColor(location.category);
+        button.setAttribute('aria-label', location.title);
+        button.title = location.title;
+        button.addEventListener('click', () => {
+          const match = locationsRef.current.find((item) => item.id === button.dataset.id);
+          if (match) onSelectRef.current(match);
+        });
+
+        const marker = new maplibregl.Marker({
+          element: button,
+          anchor: 'center',
+          offset: offsets.get(location.id) ?? [0, 0],
+        })
+          .setLngLat([location.longitude, location.latitude])
+          .addTo(map);
+
+        markersRef.current.set(location.id, marker);
+      });
+
+      markersRef.current.forEach((marker, id) => {
+        const element = marker.getElement();
+        const selected = id === selectedId;
+        element.classList.toggle('is-selected', selected);
+        element.style.zIndex = selected ? '2' : '1';
+        element.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      });
+    })().catch(() => {
+      setStatus('fallback');
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [locations, selectedId, status]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || status !== 'ready' || !selectedId) return;
+    const location = locationsRef.current.find((item) => item.id === selectedId);
+    if (!location || !hasPin(location)) return;
+    map.flyTo({
+      center: [location.longitude, location.latitude],
+      zoom: Math.max(map.getZoom(), 13.5),
+      essential: true,
+    });
+  }, [selectedId, status]);
 
   return (
-    <div ref={mapContainerRef} className="w-full h-screen" />
+    <div className="relative h-full w-full" role="region" aria-label="Map of cultural places in Kansas City">
+      <div ref={containerRef} className={`h-full w-full ${status === 'fallback' ? 'hidden' : ''}`} />
+      {status === 'loading' && (
+        <div className="absolute inset-0 flex items-center justify-center bg-[#e7f0ea]">
+          <div className="text-center">
+            <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-pine/20 border-t-pine" />
+            <p className="mt-3 text-sm font-medium text-ink/70">Loading the map</p>
+          </div>
+        </div>
+      )}
+      {status === 'fallback' && (
+        <div className="absolute inset-0">
+          <PlacePlot locations={locations.filter(hasPin)} selectedId={selectedId} onSelect={onSelect} />
+        </div>
+      )}
+    </div>
   );
-} 
+}

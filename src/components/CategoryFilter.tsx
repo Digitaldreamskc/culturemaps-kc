@@ -1,54 +1,51 @@
 'use client';
 
+import { CATEGORIES } from '@/lib/categories';
 import { LocationCategory } from '@/types/database';
-
-const categories: { value: LocationCategory; label: string }[] = [
-  { value: 'mural', label: 'Murals' },
-  { value: 'music_venue', label: 'Music Venues' },
-  { value: 'museum', label: 'Museums' },
-  { value: 'historic_place', label: 'Historic Places' },
-  { value: 'gallery', label: 'Galleries' },
-  { value: 'theater', label: 'Theaters' },
-  { value: 'other', label: 'Other' }
-];
 
 interface CategoryFilterProps {
   selectedCategory: LocationCategory | null;
+  counts: Record<LocationCategory, number>;
+  total: number;
   onCategoryChange: (category: LocationCategory | null) => void;
 }
 
 export default function CategoryFilter({
   selectedCategory,
-  onCategoryChange
+  counts,
+  total,
+  onCategoryChange,
 }: CategoryFilterProps) {
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-gray-900">Categories</h2>
-      <div className="space-y-2">
+    <div>
+      <h2 className="text-sm font-semibold text-ink">Category</h2>
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
         <button
-          className={`w-full px-4 py-2 text-left rounded-lg transition-colors ${
-            selectedCategory === null
-              ? 'bg-blue-50 text-blue-700'
-              : 'bg-gray-50 hover:bg-gray-100 text-gray-700'
-          }`}
+          type="button"
+          aria-pressed={selectedCategory === null}
           onClick={() => onCategoryChange(null)}
+          className={`rounded-full px-3 py-1.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine ${
+            selectedCategory === null ? 'bg-pine text-foam' : 'bg-white text-ink ring-1 ring-mist hover:bg-paper'
+          }`}
         >
-          All Categories
+          All {total}
         </button>
-        {Array.isArray(categories) && categories.map((category) => (
+        {CATEGORIES.map((category) => (
           <button
             key={category.value}
-            className={`w-full px-4 py-2 text-left rounded-lg transition-colors ${
-              selectedCategory === category.value
-                ? 'bg-blue-50 text-blue-700'
-                : 'bg-gray-50 hover:bg-gray-100 text-gray-700'
-            }`}
+            type="button"
+            aria-pressed={selectedCategory === category.value}
             onClick={() => onCategoryChange(category.value)}
+            className={`rounded-full px-3 py-1.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine ${
+              selectedCategory === category.value
+                ? 'bg-pine text-foam'
+                : 'bg-white text-ink ring-1 ring-mist hover:bg-paper'
+            }`}
           >
-            {category.label}
+            {category.label} {counts[category.value] ?? 0}
           </button>
         ))}
       </div>
     </div>
   );
-} 
+}

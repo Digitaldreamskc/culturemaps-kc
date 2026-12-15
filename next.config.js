@@ -1,11 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   eslint: {
-    ignoreDuringBuilds: true,
+    ignoreDuringBuilds: false,
   },
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
+  transpilePackages: ['maplibre-gl'],
   reactStrictMode: true,
   swcMinify: true,
   images: {
@@ -17,7 +18,6 @@ const nextConfig = {
     // This will ensure the app is built as a standalone application
     outputFileTracingRoot: undefined,
     optimizeCss: true,
-    optimizeFonts: true,
   },
   // Add trailing slashes to prevent 404s
   trailingSlash: true,
@@ -70,13 +70,6 @@ const nextConfig = {
       },
     ];
   },
-  // Disable static page generation for error pages
-  async generateStaticParams() {
-    return {
-      exclude: ['/404', '/500', '/_error'],
-    };
-  },
-  // Optimize font loading
   optimizeFonts: true,
 };
 
