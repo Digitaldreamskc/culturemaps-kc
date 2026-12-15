@@ -15,9 +15,10 @@ const { outputText } = ts.transpileModule(
     },
   },
 );
-const { findVisits } = await import(
+const { planVisits } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 );
+const findVisits = (...args) => planVisits(...args).matches;
 const pair = [
   [100, 120],
   [100, 120],
@@ -96,4 +97,19 @@ test('all displayed walks fit between the displayed stop and venue times', () =>
   const [walk] = findVisits({ museum: links }, museum, [], 500, 200);
   assert.equal(walk.out.end - walk.out.start, 360);
   assert.equal(walk.back.end - walk.back.start, 120);
+});
+
+test('no-match advice uses an achievable round trip and isolates the limiting inputs', () => {
+  const check = (budget, meters) =>
+    planVisits(origin, venues, [out, back], budget, meters).alternatives;
+  const target = { title: 'Museum', cents: 900, meters: 400 };
+  assert.deepEqual(check(899, 400).budgetOnly, target);
+  assert.deepEqual(check(900, 399).walkOnly, target);
+  assert.deepEqual(check(899, 399).both, target);
+  assert.deepEqual(check(900, 400), {});
+  assert.ok(
+    Object.values(
+      planVisits(origin, venues, [out], 900, 400).alternatives,
+    ).every((v) => v === undefined),
+  );
 });

@@ -2,14 +2,28 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import type { Leg, Match } from '@/lib/planner/search';
+import type { Alternative, Leg, Match, Ride } from '@/lib/planner/search';
 import facts from '@/data/place-access.json';
 
+type RouteLeg = Omit<Leg, 'rides'> & {
+  rides: (Ride & { fromXY: number[]; toXY: number[] })[];
+};
+type Trip = Omit<Match, 'out' | 'back'> & {
+  xy: number[];
+  out: RouteLeg;
+  back: RouteLeg;
+};
+type Alternatives = {
+  walkOnly?: Alternative;
+  budgetOnly?: Alternative;
+  both?: Alternative;
+};
 type Result = {
   label: string;
   xy: number[];
   center: boolean;
-  matches: Match[];
+  matches: Trip[];
+  alternatives: Alternatives;
   cents: number;
 };
 const money = (n: number) =>
@@ -21,7 +35,84 @@ const clock = (s: number) =>
     hour: 'numeric',
     minute: '2-digit',
   });
-function Journey({ leg, home }: { leg: Leg; home: boolean }) {
+function Directions({
+  from,
+  to,
+  label,
+}: {
+  from: number[];
+  to: number[];
+  label: string;
+}) {
+  const params = new URLSearchParams({
+    api: '1',
+    travelmode: 'walking',
+    origin: [from[1], from[0]].join(','),
+    destination: [to[1], to[0]].join(','),
+  });
+  return (
+    <a
+      className="atlas-link"
+      href={'https://www.google.com/maps/dir/?' + params}
+      aria-label={'Walking directions to ' + label}
+    >
+      Walking directions
+    </a>
+  );
+}
+function mode(leg: Leg) {
+  const ride = leg.rides[0];
+  if (!ride) return 'Walk';
+  return ride.route === 'STCR' ? 'Streetcar' : 'Bus ' + ride.route;
+}
+function NoTrips({ alternatives }: { alternatives: Alternatives }) {
+  const { walkOnly, budgetOnly, both } = alternatives;
+  // Round upward so entering the suggestion includes the trip.
+  const miles = (meters: number) =>
+    (Math.ceil((meters / 1609.344) * 100) / 100).toFixed(2);
+  return (
+    <div>
+      {walkOnly && (
+        <p>
+          With your current budget, increase your round-trip walking limit to{' '}
+          {miles(walkOnly.meters)} mi to visit {walkOnly.title}.
+        </p>
+      )}
+      {budgetOnly && (
+        <p>
+          With your current walking limit, set your budget to{' '}
+          {money(budgetOnly.cents)} to visit {budgetOnly.title}.
+        </p>
+      )}
+      {both && (
+        <p>
+          For a trip to {both.title}, set your budget to {money(both.cents)} and
+          your round-trip walking limit to {miles(both.meters)} mi.
+        </p>
+      )}
+      {!walkOnly && !budgetOnly && !both && (
+        <p>
+          We found no walking or direct-transit round trip from this starting
+          point for the noon visit. Try another address or neighborhood.
+        </p>
+      )}
+    </div>
+  );
+}
+function Journey({
+  leg,
+  home,
+  start,
+  end,
+  venue,
+}: {
+  leg: RouteLeg;
+  home: boolean;
+  start: number[];
+  end: number[];
+  venue: string;
+}) {
+  const destination = home ? 'your starting point' : venue;
   const ride = leg.rides[0];
   return (
     <section>
@@ -33,7 +124,13 @@ function Journey({ leg, home }: { leg: Leg; home: boolean }) {
           : 'Walk ' +
             minutes(leg.first[1]) +
             ' min directly to ' +
-            (home ? 'your starting point.' : 'the venue.')}
+            destination +
+            '.'}{' '}
+        <Directions
+          from={start}
+          to={ride?.fromXY ?? end}
+          label={ride?.from ?? destination}
+        />
       </p>
       {ride && (
         <>
@@ -44,7 +141,8 @@ function Journey({ leg, home }: { leg: Leg; home: boolean }) {
           </p>
           <p>
             {clock(ride.exit)} · Get off at {ride.to}. Walk{' '}
-            {minutes(leg.last[1])} min.
+            {minutes(leg.last[1])} min to {destination}.{' '}
+            <Directions from={ride.toXY} to={end} label={destination} />
           </p>
         </>
       )}
@@ -223,10 +321,7 @@ export default function NeighborhoodPlanner({ names }: { names: string[] }) {
               </a>
             </p>
             {!result.matches.length && (
-              <p>
-                Try a larger walking limit, a different budget or a nearby
-                starting point.
-              </p>
+              <NoTrips alternatives={result.alternatives} />
             )}
             <div className="planner-results">
               {result.matches.map((m) => {
@@ -245,10 +340,28 @@ export default function NeighborhoodPlanner({ names }: { names: string[] }) {
                       {(m.meters / 1609.344).toFixed(2)} mi walking total · Home
                       by {clock(m.back.end)}
                     </p>
+                    <p>
+                      Leave {clock(m.out.start)} · {mode(m.out)} there
+                    </p>
+                    <p>
+                      Return {clock(m.back.start)} · {mode(m.back)} back
+                    </p>
                     <details className="sat-itinerary">
                       <summary>See the round trip</summary>
-                      <Journey leg={m.out} home={false} />
-                      <Journey leg={m.back} home />
+                      <Journey
+                        leg={m.out}
+                        home={false}
+                        start={result.xy}
+                        end={m.xy}
+                        venue={m.title}
+                      />
+                      <Journey
+                        leg={m.back}
+                        home
+                        start={m.xy}
+                        end={result.xy}
+                        venue={m.title}
+                      />
                       <p>{info.cost}</p>
                       <a className="atlas-link" href={m.hoursUrl}>
                         Visitor information

@@ -50,13 +50,12 @@ function options(
   venue: Venue,
   runs: Run[],
   home: boolean,
-  limit: number,
 ) {
   const legs: Leg[] = [];
   const start = home ? venue.links : origin;
   const end = home ? origin : venue.links;
   const direct = origin[id]?.[home ? 1 : 0];
-  if (direct && direct[0] <= limit) {
+  if (direct) {
     const duration = roundUp(direct[1]);
     const t = home ? one : noon - duration;
     legs.push({
@@ -79,7 +78,7 @@ function options(
       if (last && drop === 0 && (home || arrival + roundUp(last[1]) <= noon)) {
         for (const { call: b, walk: first } of boards) {
           const meters = first[0] + last[0];
-          if (meters > limit || b[0] === stop) continue;
+          if (b[0] === stop) continue;
           legs.push({
             start: roundDown(b[2]) - roundUp(first[1]),
             end: arrival + roundUp(last[1]),
@@ -121,7 +120,9 @@ function options(
   });
 }
 
-export function findVisits(
+export type Alternative = { title: string; cents: number; meters: number };
+
+export function planVisits(
   origin: Links,
   venues: Record<string, Venue>,
   runs: Run[],
@@ -129,16 +130,33 @@ export function findVisits(
   limit: number,
 ) {
   const matches: Match[] = [];
+  let walkOnly: Alternative | undefined;
+  let budgetOnly: Alternative | undefined;
+  let both: Alternative | undefined;
   for (const [id, v] of Object.entries(venues)) {
-    if (v.price > budget) continue;
-    const outs = options(origin, id, v, runs, false, limit);
-    const backs = options(origin, id, v, runs, true, limit);
+    const outs = options(origin, id, v, runs, false);
+    const backs = options(origin, id, v, runs, true);
     let best: Match | undefined;
     for (const out of outs)
       for (const back of backs) {
         const fare = 200 * (out.bus + back.bus);
         const meters = out.meters + back.meters;
-        if (fare + v.price > budget || meters > limit) continue;
+        const cents = fare + v.price;
+        if (cents > budget || meters > limit) {
+          const candidate = { title: v.title, cents, meters };
+          if (cents <= budget) {
+            if (!walkOnly || meters < walkOnly.meters) walkOnly = candidate;
+          } else if (meters <= limit) {
+            if (!budgetOnly || cents < budgetOnly.cents) budgetOnly = candidate;
+          } else if (
+            !both ||
+            meters < both.meters ||
+            (meters === both.meters && cents < both.cents)
+          ) {
+            both = candidate;
+          }
+          continue;
+        }
         const duration = back.end - out.start;
         if (
           !best ||
@@ -158,7 +176,15 @@ export function findVisits(
       }
     if (best) matches.push(best);
   }
-  return matches.sort(
-    (a, b) => a.back.end - a.out.start - (b.back.end - b.out.start),
-  );
+  matches.sort((a, b) => a.back.end - a.out.start - (b.back.end - b.out.start));
+  return {
+    matches,
+    alternatives: matches.length
+      ? {}
+      : {
+          walkOnly,
+          budgetOnly,
+          both: walkOnly || budgetOnly ? undefined : both,
+        },
+  };
 }

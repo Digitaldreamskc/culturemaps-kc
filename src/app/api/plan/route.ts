@@ -6,7 +6,7 @@ import packed from '@/data/planner/runs.json';
 import venueData from '@/data/planner/venues.json';
 import seedsData from '@/data/planner/seed-walks.json';
 import {
-  findVisits,
+  planVisits,
   type Links,
   type Run,
   type Venue,
@@ -128,20 +128,35 @@ export async function POST(req: Request) {
       label = c.address;
     }
     const links = (area && seeds[area.name]) || (await walks(xy));
-    const matches = findVisits(
+    const { matches, alternatives } = planVisits(
       links,
       venues,
       runs,
       body.cents,
       body.miles * 1609.344,
     );
-    for (const match of matches)
-      for (const leg of [match.out, match.back])
-        for (const ride of leg.rides) {
-          ride.from = stops[ride.from]?.name ?? ride.from;
-          ride.to = stops[ride.to]?.name ?? ride.to;
-        }
-    return response({ label, xy, center: !!area, matches });
+    const walkingStops = (leg: (typeof matches)[number]['out']) => ({
+      ...leg,
+      rides: leg.rides.map((ride) => ({
+        ...ride,
+        from: stops[ride.from].name,
+        to: stops[ride.to].name,
+        fromXY: stops[ride.from].xy,
+        toXY: stops[ride.to].xy,
+      })),
+    });
+    return response({
+      label,
+      xy,
+      center: !!area,
+      alternatives,
+      matches: matches.map((match) => ({
+        ...match,
+        xy: venues[match.id].xy,
+        out: walkingStops(match.out),
+        back: walkingStops(match.back),
+      })),
+    });
   } catch {
     return response(
       {
