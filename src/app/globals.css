@@ -211,3 +211,17 @@ body {
   .sat-controls > div:first-child { grid-column: 1 / -1; }
   .sat-cards { grid-template-columns: 1fr; }
 }
+
+.planner-box { margin:1.4rem 0; padding:clamp(1.2rem,2.8vw,2.4rem); border:1px solid #d8d5c7; border-radius:1.2rem; background:#fffdf7; }
+.planner-box h2,.planner-notes h2,.planner-results h3 { @apply font-serif; font-size:clamp(1.6rem,3vw,2.25rem); line-height:1.15; margin:.35rem 0 .65rem; }
+.planner-fields { display:grid; grid-template-columns:2fr 1fr 1.25fr auto; gap:1rem; align-items:end; margin:1.25rem 0 .8rem; }
+.planner-fields input { width:100%; }
+.planner-box small,.planner-notes { color:#57574c; }
+.planner-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:1rem; margin-top:1rem; align-items:start; }
+.planner-results article { border-top:3px solid #347267; padding:1rem; background:#f4f4e9; }
+.planner-results h3 { font-size:1.55rem; }
+.planner-results section { margin:.8rem 0; }
+.planner-results h4 { font-weight:700; }
+.planner-notes { max-width:75ch; }
+.planner-notes p { margin:.65rem 0; }
+@media(max-width:800px){.planner-fields{grid-template-columns:1fr 1fr}.planner-fields button,.planner-fields .sat-field:first-child{grid-column:1/-1}}

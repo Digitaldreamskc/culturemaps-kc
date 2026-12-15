@@ -93,3 +93,9 @@ and run `python3 scripts/check-saturday-feed.py path/to/feed.zip` to confirm the
 service calendar, exceptions, direction, stop order, pickup, drop-off and times.
 A newer feed can omit archived trips. Check fares, museum hours, pedestrian routes,
 and dated alerts again before publishing a comparison for another Saturday.
+
+### Saturday neighborhood planner
+
+The homepage checks a one-hour visit from noon to 1 pm on December 19, 2026. It compares walking and direct scheduled KCATA bus or streetcar rides independently in each direction, including the walks between venues, stops and the starting point. It allows departure from 9 am and requires arrival home by 5 pm, Kansas City time. Among trips within both limits it shows the shortest elapsed round trip for each venue.
+
+The timetable comes from [RideKC static GTFS](https://ridekc.org/static-gtfs). The feed used for this Saturday has SHA-256 `4e6ccfba96c5c9aaa166f5e80ce18474a58823fd9dbf2f8b3b287db5937b839a`. Run `python3 scripts/planner/build.py feed.zip` and then `python3 scripts/planner/walks.py` to rebuild the schedule and walking snapshots. The latter requests pedestrian routes from the FOSSGIS OpenStreetMap routing service. Addresses use the City of Kansas City geocoder. For a new service date, recheck calendar exceptions, hours, admission and fares and update the displayed date.
