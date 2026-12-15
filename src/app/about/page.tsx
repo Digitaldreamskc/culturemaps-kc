@@ -15,7 +15,7 @@ export default function AboutPage() {
         CultureMap KC helps residents and visitors find museums, galleries, music venues, theaters, murals, and historic places, and gives neighbors a way to suggest a site that is missing.
       </p>
 
-      <section className="mt-10 space-y-3">
+      <section className="panel mt-10 space-y-3 p-6 sm:p-8">
         <h2 className="font-serif text-3xl">What you can do in the demo</h2>
         <ol className="list-decimal space-y-2 pl-5 text-ink/80">
           <li>Open the map and filter by category, or search by name.</li>
@@ -25,17 +25,17 @@ export default function AboutPage() {
         </ol>
       </section>
 
-      <section className="mt-10 space-y-3">
+      <section className="panel mt-6 space-y-3 p-6 sm:p-8">
         <h2 className="font-serif text-3xl">Sample data</h2>
         <p className="leading-7 text-ink/80">
           Until a Supabase project is connected, the map uses a sample set of real public places in Kansas City. The short descriptions were written for this demo. They are not a live directory, and they are not quotes or statistics. Neighborhood names are general labels for browsing, not official boundaries.
         </p>
         <p className="leading-7 text-ink/80">
-          The review queue starts with two sample suggestions, labeled Sample, so you can try approving one. Places you add, and approvals you make, stay in this browser. Clearing site data removes them. The sample set does not include a mural, so that category explains how to suggest one.
+          The review queue starts with two sample suggestions, labeled Sample, so you can try approving one. Places you add, and approvals you make, stay in this browser. Clearing site data removes them. The sample set does not include a mural. Suggest one if you want that category in the queue.
         </p>
       </section>
 
-      <section className="mt-10 space-y-3">
+      <section className="panel mt-6 space-y-3 p-6 sm:p-8">
         <h2 className="font-serif text-3xl">Optional keys</h2>
         <p className="leading-7 text-ink/80">None of these are required to run the demo.</p>
         <ul className="space-y-3 text-ink/80">
@@ -49,7 +49,7 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      <section className="mt-10 space-y-3">
+      <section className="panel mt-6 space-y-3 p-6 sm:p-8">
         <h2 className="font-serif text-3xl">What a live directory still needs</h2>
         <p className="leading-7 text-ink/80">
           A Supabase project with the locations and location_submissions tables, plus reviewer accounts whose profiles have the admin role. The checked-in schema does not add that role column, so a live review gate needs it before sign-in can succeed. A Mapbox token is needed only if the host blocks other map tiles. Sample descriptions should be reviewed before anyone treats them as a published guide.

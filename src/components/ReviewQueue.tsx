@@ -98,7 +98,7 @@ function SubmissionCard({
     isInKansasCity(submission.latitude, submission.longitude);
 
   return (
-    <li className="panel p-5">
+    <li className="panel p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -114,7 +114,7 @@ function SubmissionCard({
         <StatusPill status={submission.status} />
       </div>
       <p className="mt-3 text-sm leading-6 text-ink/80">{submission.description}</p>
-      <dl className="mt-4 grid gap-2 text-sm text-ink/75 sm:grid-cols-2">
+      <dl className="mt-5 grid gap-4 text-sm text-ink/75 sm:grid-cols-2">
         <div>
           <dt className="font-semibold text-ink">Address</dt>
           <dd>{submission.address || 'Not provided'}</dd>
@@ -252,11 +252,11 @@ export default function ReviewQueue() {
       <div className="mt-8">
         {isSupabaseConfigured ? <LiveReview /> : <DemoReview />}
       </div>
-      <p className="mt-8 text-sm text-ink/60">
-        <Link href="/" className="font-semibold text-pine underline-offset-2 hover:underline">
+      <div className="mt-8">
+        <Link href="/" className="btn-secondary">
           Back to the map
         </Link>
-      </p>
+      </div>
     </div>
   );
 }

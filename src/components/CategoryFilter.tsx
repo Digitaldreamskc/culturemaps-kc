@@ -16,6 +16,10 @@ export default function CategoryFilter({
   total,
   onCategoryChange,
 }: CategoryFilterProps) {
+  const visible = CATEGORIES.filter(
+    (category) => (counts[category.value] ?? 0) > 0 || selectedCategory === category.value
+  );
+
   return (
     <div>
       <h2 className="text-sm font-semibold text-ink">Category</h2>
@@ -30,21 +34,23 @@ export default function CategoryFilter({
         >
           All {total}
         </button>
-        {CATEGORIES.map((category) => (
-          <button
-            key={category.value}
-            type="button"
-            aria-pressed={selectedCategory === category.value}
-            onClick={() => onCategoryChange(category.value)}
-            className={`rounded-full px-3 py-1.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine ${
-              selectedCategory === category.value
-                ? 'bg-pine text-foam'
-                : 'bg-white text-ink ring-1 ring-mist hover:bg-paper'
-            }`}
-          >
-            {category.label} {counts[category.value] ?? 0}
-          </button>
-        ))}
+        {visible.map((category) => {
+          const count = counts[category.value] ?? 0;
+          const selected = selectedCategory === category.value;
+          return (
+            <button
+              key={category.value}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => onCategoryChange(category.value)}
+              className={`rounded-full px-3 py-1.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine ${
+                selected ? 'bg-pine text-foam' : 'bg-white text-ink ring-1 ring-mist hover:bg-paper'
+              }`}
+            >
+              {count > 0 ? `${category.label} ${count}` : category.label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

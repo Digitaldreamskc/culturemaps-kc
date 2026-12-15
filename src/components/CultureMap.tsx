@@ -8,7 +8,8 @@ import { MapLocation } from '@/types/database';
 
 const OPENFREEMAP_STYLE = 'https://tiles.openfreemap.org/styles/bright';
 const KC_CENTER: [number, number] = [-94.585, 39.07];
-const INITIAL_ZOOM = 11;
+const INITIAL_ZOOM = 11.15;
+const REVEAL_ZOOM = 15.4;
 
 interface CultureMapProps {
   locations: MapLocation[];
@@ -16,51 +17,107 @@ interface CultureMapProps {
   onSelect: (location: MapLocation) => void;
 }
 
-function markerOffsets(locations: MapLocation[]) {
-  const groups = new globalThis.Map<string, string[]>();
-  locations.forEach((location) => {
-    const key = `${location.latitude.toFixed(3)},${location.longitude.toFixed(3)}`;
-    const group = groups.get(key) ?? [];
-    group.push(location.id);
-    groups.set(key, group);
-  });
-
-  const ring: [number, number][] = [
-    [0, 0],
-    [18, 0],
-    [-18, 0],
-    [0, 16],
-    [14, 14],
-    [-14, 14],
-  ];
-  const offsets = new globalThis.Map<string, [number, number]>();
-  groups.forEach((ids) => {
-    ids.forEach((id, index) => {
-      offsets.set(id, ring[index] ?? [0, index * 8]);
-    });
-  });
-  return offsets;
-}
+type PlaceFeature = {
+  geometry: { type: string; coordinates: [number, number] };
+  properties: {
+    id?: string;
+    title?: string;
+    category?: string;
+    cluster?: boolean;
+    cluster_id?: number;
+    point_count?: number;
+  } | null;
+};
 
 function hasPin(location: MapLocation) {
-  return Number.isFinite(location.latitude) && Number.isFinite(location.longitude) && !(location.latitude === 0 && location.longitude === 0);
+  return (
+    Number.isFinite(location.latitude) &&
+    Number.isFinite(location.longitude) &&
+    !(location.latitude === 0 && location.longitude === 0)
+  );
+}
+
+function toCollection(locations: MapLocation[]) {
+  return {
+    type: 'FeatureCollection' as const,
+    features: locations.filter(hasPin).map((location) => ({
+      type: 'Feature' as const,
+      geometry: {
+        type: 'Point' as const,
+        coordinates: [location.longitude, location.latitude] as [number, number],
+      },
+      properties: {
+        id: location.id,
+        title: location.title,
+        category: location.category,
+      },
+    })),
+  };
+}
+
+function spiderOffsets(
+  map: import('maplibre-gl').Map,
+  points: PlaceFeature[],
+  selectedId: string | null
+) {
+  const projected = points.flatMap((feature) => {
+    const id = feature.properties?.id;
+    if (!id || feature.geometry?.type !== 'Point') return [];
+    const point = map.project(feature.geometry.coordinates);
+    return [{ id, x: point.x, y: point.y }];
+  });
+
+  const offsets = new Map<string, [number, number]>();
+  const used = new Set<string>();
+
+  projected.forEach((item) => {
+    if (used.has(item.id)) return;
+    const group = projected.filter((other) => {
+      const dx = other.x - item.x;
+      const dy = other.y - item.y;
+      return dx * dx + dy * dy < 32 * 32;
+    });
+    group.forEach((member) => used.add(member.id));
+    if (group.length < 2) {
+      offsets.set(item.id, [0, 0]);
+      return;
+    }
+    const radius = 20 + group.length * 7;
+    const ordered = [...group].sort((a, b) => {
+      if (a.id === selectedId) return -1;
+      if (b.id === selectedId) return 1;
+      return a.id.localeCompare(b.id);
+    });
+    ordered.forEach((member, index) => {
+      const angle = -Math.PI / 2 + (index * 2 * Math.PI) / ordered.length;
+      const extra = member.id === selectedId ? 10 : 0;
+      offsets.set(member.id, [
+        Math.round(Math.cos(angle) * (radius + extra)),
+        Math.round(Math.sin(angle) * (radius + extra)),
+      ]);
+    });
+  });
+
+  return offsets;
 }
 
 export default function CultureMap({ locations, selectedId, onSelect }: CultureMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import('maplibre-gl').Map | null>(null);
-  const markersRef = useRef<globalThis.Map<string, import('maplibre-gl').Marker>>(new globalThis.Map());
+  const markersRef = useRef<import('maplibre-gl').Marker[]>([]);
   const locationsRef = useRef(locations);
   const onSelectRef = useRef(onSelect);
+  const selectedIdRef = useRef(selectedId);
+  const syncRef = useRef<(() => void) | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
 
   locationsRef.current = locations;
   onSelectRef.current = onSelect;
+  selectedIdRef.current = selectedId;
 
   useEffect(() => {
     let disposed = false;
     let map: import('maplibre-gl').Map | null = null;
-    const markers = markersRef.current;
     const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
     let usingMapbox = Boolean(token);
     let switched = false;
@@ -89,11 +146,137 @@ export default function CultureMap({ locations, selectedId, onSelect }: CultureM
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
       mapRef.current = map;
 
+      const syncMarkers = () => {
+        const currentMap = mapRef.current;
+        if (!currentMap || !currentMap.getSource('places') || !currentMap.isSourceLoaded('places')) return;
+
+        markersRef.current.forEach((marker) => marker.remove());
+        markersRef.current = [];
+
+        const features = currentMap.querySourceFeatures('places') as unknown as PlaceFeature[];
+        const seen = new Set<string>();
+        const clusters: PlaceFeature[] = [];
+        const points: PlaceFeature[] = [];
+
+        features.forEach((feature) => {
+          const props = feature.properties;
+          if (!props || feature.geometry?.type !== 'Point') return;
+          if (props.cluster && props.cluster_id != null) {
+            const key = `cluster-${props.cluster_id}`;
+            if (seen.has(key)) return;
+            seen.add(key);
+            clusters.push(feature);
+            return;
+          }
+          if (!props.id || seen.has(props.id)) return;
+          seen.add(props.id);
+          points.push(feature);
+        });
+
+        const offsets = spiderOffsets(currentMap, points, selectedIdRef.current);
+
+        clusters.forEach((feature) => {
+          const count = Number(feature.properties?.point_count || 0);
+          const clusterId = Number(feature.properties?.cluster_id);
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = count > 12 ? 'culture-cluster is-large' : 'culture-cluster';
+          button.textContent = String(count);
+          button.setAttribute('aria-label', `${count} places in this area. Zoom in.`);
+          button.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const source = currentMap.getSource('places') as import('maplibre-gl').GeoJSONSource | undefined;
+            if (!source || !Number.isFinite(clusterId)) return;
+            source.getClusterExpansionZoom(clusterId).then((zoom) => {
+              currentMap.easeTo({
+                center: feature.geometry.coordinates,
+                zoom,
+                essential: true,
+              });
+            }).catch(() => {
+              currentMap.easeTo({
+                center: feature.geometry.coordinates,
+                zoom: currentMap.getZoom() + 1.5,
+                essential: true,
+              });
+            });
+          });
+          const marker = new maplibregl.Marker({ element: button, anchor: 'center' })
+            .setLngLat(feature.geometry.coordinates)
+            .addTo(currentMap);
+          markersRef.current.push(marker);
+        });
+
+        points.forEach((feature) => {
+          const id = feature.properties?.id;
+          const title = feature.properties?.title || 'Place';
+          if (!id) return;
+          const selected = id === selectedIdRef.current;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = selected ? 'culture-marker is-selected' : 'culture-marker';
+          button.dataset.id = id;
+          button.style.background = categoryColor(feature.properties?.category || 'other');
+          button.setAttribute('aria-label', selected ? `${title}, selected` : title);
+          button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+          button.title = title;
+          if (selected) {
+            const label = document.createElement('span');
+            label.className = 'culture-marker-label';
+            label.textContent = title;
+            button.appendChild(label);
+          }
+          button.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const match = locationsRef.current.find((item) => item.id === id);
+            if (match) onSelectRef.current(match);
+          });
+          const marker = new maplibregl.Marker({
+            element: button,
+            anchor: 'center',
+            offset: offsets.get(id) ?? [0, 0],
+          })
+            .setLngLat(feature.geometry.coordinates)
+            .addTo(currentMap);
+          markersRef.current.push(marker);
+        });
+      };
+
+      syncRef.current = syncMarkers;
+
       map.on('load', () => {
-        if (disposed) return;
+        if (disposed || !map) return;
         window.clearTimeout(timer);
-        map?.resize();
+        map.addSource('places', {
+          type: 'geojson',
+          data: toCollection(locationsRef.current),
+          cluster: true,
+          clusterRadius: 58,
+          clusterMaxZoom: 14,
+        });
+        map.addLayer({
+          id: 'places-clusters',
+          type: 'circle',
+          source: 'places',
+          filter: ['has', 'point_count'],
+          paint: { 'circle-opacity': 0, 'circle-radius': 1 },
+        });
+        map.addLayer({
+          id: 'places-points',
+          type: 'circle',
+          source: 'places',
+          filter: ['!', ['has', 'point_count']],
+          paint: { 'circle-opacity': 0, 'circle-radius': 1 },
+        });
+        map.resize();
         setStatus('ready');
+        syncMarkers();
+      });
+
+      map.on('idle', () => syncMarkers());
+      map.on('moveend', () => syncMarkers());
+      map.on('sourcedata', (event) => {
+        if (event.sourceId === 'places' && event.isSourceLoaded) syncMarkers();
       });
 
       map.on('error', (event) => {
@@ -125,8 +308,9 @@ export default function CultureMap({ locations, selectedId, onSelect }: CultureM
       disposed = true;
       window.clearTimeout(timer);
       observer.disconnect();
-      markers.forEach((marker) => marker.remove());
-      markers.clear();
+      markersRef.current.forEach((marker) => marker.remove());
+      markersRef.current = [];
+      syncRef.current = null;
       map?.remove();
       mapRef.current = null;
     };
@@ -135,66 +319,21 @@ export default function CultureMap({ locations, selectedId, onSelect }: CultureM
   useEffect(() => {
     const map = mapRef.current;
     if (!map || status !== 'ready') return;
-    let cancelled = false;
-
-    (async () => {
-      const maplibregl = await import('maplibre-gl');
-      if (cancelled) return;
-
-      markersRef.current.forEach((marker) => marker.remove());
-      markersRef.current.clear();
-
-      const pinned = locations.filter(hasPin);
-      const offsets = markerOffsets(pinned);
-
-      pinned.forEach((location) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'culture-marker';
-        button.dataset.id = location.id;
-        button.style.background = categoryColor(location.category);
-        button.setAttribute('aria-label', location.title);
-        button.title = location.title;
-        button.addEventListener('click', () => {
-          const match = locationsRef.current.find((item) => item.id === button.dataset.id);
-          if (match) onSelectRef.current(match);
-        });
-
-        const marker = new maplibregl.Marker({
-          element: button,
-          anchor: 'center',
-          offset: offsets.get(location.id) ?? [0, 0],
-        })
-          .setLngLat([location.longitude, location.latitude])
-          .addTo(map);
-
-        markersRef.current.set(location.id, marker);
-      });
-
-      markersRef.current.forEach((marker, id) => {
-        const element = marker.getElement();
-        const selected = id === selectedId;
-        element.classList.toggle('is-selected', selected);
-        element.style.zIndex = selected ? '2' : '1';
-        element.setAttribute('aria-pressed', selected ? 'true' : 'false');
-      });
-    })().catch(() => {
-      setStatus('fallback');
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [locations, selectedId, status]);
+    const source = map.getSource('places') as import('maplibre-gl').GeoJSONSource | undefined;
+    if (!source) return;
+    source.setData(toCollection(locations));
+  }, [locations, status]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || status !== 'ready' || !selectedId) return;
+    if (!map || status !== 'ready') return;
+    syncRef.current?.();
+    if (!selectedId) return;
     const location = locationsRef.current.find((item) => item.id === selectedId);
     if (!location || !hasPin(location)) return;
     map.flyTo({
       center: [location.longitude, location.latitude],
-      zoom: Math.max(map.getZoom(), 13.5),
+      zoom: Math.max(map.getZoom(), REVEAL_ZOOM),
       essential: true,
     });
   }, [selectedId, status]);

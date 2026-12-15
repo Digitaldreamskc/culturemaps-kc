@@ -269,7 +269,7 @@ export default function SubmitLocationForm() {
         {errors.consent && <p className="mt-1 text-sm text-clay">{errors.consent}</p>}
       </div>
 
-      <button type="submit" className="btn-primary" disabled={isSubmitting}>
+      <button type="submit" className="btn-primary w-full sm:w-auto" disabled={isSubmitting}>
         {isSubmitting ? 'Saving suggestion' : 'Submit suggestion'}
       </button>
     </form>
