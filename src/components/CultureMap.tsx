@@ -145,6 +145,21 @@ export default function CultureMap({ locations, selectedId, onSelect }: CultureM
       });
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
       mapRef.current = map;
+      // The native control initially expands when the tile credits arrive.
+      // Collapse once per compact layout, preserving subsequent user toggles.
+      let lastSmallScreen: boolean | undefined;
+      const syncAttribution = () => {
+        const control = container.querySelector<HTMLDetailsElement>('details.maplibregl-ctrl-attrib');
+        if (!control?.classList.contains('maplibregl-compact')) return;
+        const smallScreen = window.matchMedia('(max-width: 639px)').matches;
+        if (smallScreen === lastSmallScreen) return;
+        control.classList.toggle('maplibregl-compact-show', !smallScreen);
+        control.open = !smallScreen;
+        lastSmallScreen = smallScreen;
+      };
+      map.on('sourcedata', syncAttribution);
+      map.on('idle', syncAttribution);
+      map.on('resize', syncAttribution);
 
       const syncMarkers = () => {
         const currentMap = mapRef.current;

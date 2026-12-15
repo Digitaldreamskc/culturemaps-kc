@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url);
+const root = fileURLToPath(new URL('..', import.meta.url));
 const locations = JSON.parse(readFileSync(new URL('../src/data/sample-locations.json', import.meta.url), 'utf8'));
 const submissions = JSON.parse(readFileSync(new URL('../src/data/sample-submissions.json', import.meta.url), 'utf8'));
 
@@ -51,7 +52,7 @@ function walk(dir, files = []) {
 }
 
 test('user-facing source has no em dashes', () => {
-  const files = [...walk(join(root.pathname, 'src')), join(root.pathname, 'README.md')];
+  const files = [...walk(join(root, 'src')), join(root, 'README.md')];
   const offenders = [];
   for (const file of files) {
     const text = readFileSync(file, 'utf8');

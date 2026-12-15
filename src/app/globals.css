@@ -15,6 +15,10 @@ body {
 }
 
 @layer components {
+  .page-grid {
+    @apply mx-auto max-w-[1408px] px-4 sm:px-6 lg:px-12 xl:px-16;
+  }
+
   .btn-primary {
     @apply inline-flex items-center justify-center rounded-full bg-pine px-5 py-2.5 text-sm font-semibold text-foam shadow-sm transition hover:bg-pine/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine disabled:cursor-not-allowed disabled:opacity-60;
   }
@@ -102,8 +106,8 @@ body {
   font-size: 15px;
 }
 
-#place-detail {
-  scroll-margin-top: 7.5rem;
+#map {
+  scroll-margin-top: 7rem;
 }
 
 .maplibregl-ctrl-top-right {

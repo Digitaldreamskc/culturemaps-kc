@@ -122,7 +122,7 @@ export default function Explorer() {
       asideRef.current?.scrollTo({ top: 0, behavior });
       return;
     }
-    document.getElementById('place-detail')?.scrollIntoView({ behavior, block: 'start' });
+    document.getElementById('map')?.scrollIntoView({ behavior, block: 'start' });
   }, [selectedId, selected]);
 
   function selectLocation(location: MapLocation) {
@@ -139,7 +139,7 @@ export default function Explorer() {
   return (
     <section
       id="map"
-      className="lg:grid lg:h-[calc(100dvh-4rem)] lg:grid-cols-[minmax(320px,400px)_minmax(0,1fr)] lg:overflow-hidden"
+      className="page-grid lg:grid lg:h-[calc(100dvh-65px)] lg:grid-cols-[minmax(320px,400px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-7 lg:py-5"
     >
       {error ? (
         <div className="panel mx-auto my-10 max-w-xl px-6 py-12 text-center lg:col-span-2">
@@ -151,7 +151,7 @@ export default function Explorer() {
         </div>
       ) : (
         <>
-          <div className="order-1 h-[min(52vh,480px)] min-h-[280px] p-3 sm:p-4 lg:order-2 lg:h-full lg:min-h-0 lg:p-4">
+          <div className="order-1 my-3 h-[clamp(260px,40svh,440px)] lg:order-2 lg:my-0 lg:h-full lg:min-h-0">
             <div className="panel h-full overflow-hidden">
               {loading ? (
                 <div className="flex h-full items-center justify-center bg-[#e7f0ea]">
@@ -165,9 +165,9 @@ export default function Explorer() {
 
           <aside
             ref={asideRef}
-            className="order-2 min-h-0 space-y-4 px-4 pb-10 pt-1 sm:px-6 lg:order-1 lg:overflow-y-auto lg:px-5 lg:py-4 lg:pb-6"
+            className="order-2 flex min-h-0 flex-col gap-4 pb-6 lg:order-1 lg:-mx-2 lg:gap-3 lg:overflow-y-auto lg:px-2 lg:pb-0 [&>*]:shrink-0"
           >
-            <div className="space-y-3">
+            <div className="space-y-3 lg:order-first lg:space-y-2">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-pine">Kansas City</p>
               <h1 className="font-serif text-3xl leading-tight text-ink sm:text-4xl">A map of the city&apos;s cultural places</h1>
               <p className="text-sm leading-6 text-ink/75">
@@ -198,7 +198,7 @@ export default function Explorer() {
             )}
 
             {selected && (
-              <div id="place-detail" className="lg:sticky lg:top-0 lg:z-20 lg:-mx-1 lg:bg-paper lg:px-1 lg:pb-1 lg:pt-0">
+              <div id="place-detail" className="order-first lg:order-none">
                 <LocationDetail
                   location={selected}
                   compact
@@ -207,53 +207,52 @@ export default function Explorer() {
               </div>
             )}
 
-            <div className="panel p-4 sm:p-5">
-              <label htmlFor="place-search" className="text-sm font-semibold text-ink">
-                Search
-              </label>
-              <div className="mt-2 flex gap-2">
-                <input
-                  id="place-search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Name, neighborhood, or address"
-                  className="field"
-                />
-                {query && (
-                  <button type="button" className="btn-secondary shrink-0" onClick={() => setQuery('')}>
-                    Clear
-                  </button>
-                )}
+            {!selected && (
+              <div className="panel p-4">
+                <label htmlFor="place-search" className="text-sm font-semibold text-ink">
+                  Search
+                </label>
+                <div className="mt-2 flex gap-2">
+                  <input
+                    id="place-search"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="Name, neighborhood, or address"
+                    className="field"
+                  />
+                  {query && (
+                    <button type="button" className="btn-secondary shrink-0" onClick={() => setQuery('')}>
+                      Clear
+                    </button>
+                  )}
+                </div>
+                <div className="mt-3">
+                  <CategoryFilter
+                    selectedCategory={category}
+                    counts={counts}
+                    total={searched.length}
+                    onCategoryChange={(next) => replaceParams({ category: next, place: null })}
+                  />
+                </div>
               </div>
-              <div className="mt-5">
-                <CategoryFilter
-                  selectedCategory={category}
-                  counts={counts}
-                  total={searched.length}
-                  onCategoryChange={(next) => replaceParams({ category: next, place: null })}
-                />
-              </div>
-            </div>
+            )}
 
-            <div>
+            <div className="panel flex flex-col p-4 lg:min-h-[140px] lg:flex-1">
               <div className="mb-3 flex items-baseline justify-between gap-3">
                 <h2 className="font-serif text-2xl">Places</h2>
                 <p aria-live="polite" className="text-sm text-ink/60">
                   {loading ? 'Loading' : `${filtered.length} shown`}
                 </p>
               </div>
-              <p className="mb-3 text-xs leading-5 text-ink/55">
-                {source === 'live'
-                  ? 'Street map uses Mapbox when a token is set, and OpenFreeMap otherwise. Nearby pins group into a count until you zoom in.'
-                  : 'Street tiles are from OpenFreeMap. Nearby pins group into a count until you zoom in.'}
-              </p>
-              <LocationList
-                locations={filtered}
-                selectedId={selected?.id ?? null}
-                onLocationSelect={selectLocation}
-                loading={loading}
-                emptyMessage={emptyMessage}
-              />
+              <div className="lg:min-h-0 lg:overflow-y-auto lg:p-1">
+                <LocationList
+                  locations={filtered}
+                  selectedId={selected?.id ?? null}
+                  onLocationSelect={selectLocation}
+                  loading={loading}
+                  emptyMessage={emptyMessage}
+                />
+              </div>
             </div>
           </aside>
         </>
