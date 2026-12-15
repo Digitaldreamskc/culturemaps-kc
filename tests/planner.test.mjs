@@ -64,3 +64,36 @@ test('walking-only and fare-free streetcar trips fit a zero transit budget', () 
     0,
   );
 });
+
+test('all displayed walks fit between the displayed stop and venue times', () => {
+  const links = [
+    [100, 311],
+    [100, 85],
+  ];
+  const museum = { museum: { ...venues.museum, links: { B: links } } };
+  const runs = [ride('47', 'A', 'B', 41440), ride('47', 'B', 'A', 47200)];
+  const [match] = findVisits({ A: links }, museum, runs, 900, 400);
+  for (const leg of [match.out, match.back]) {
+    const [ride] = leg.rides;
+    assert.equal(ride.board - leg.start, 6 * 60);
+    assert.equal(leg.end - ride.exit, 2 * 60);
+    assert.ok(
+      [leg.start, ride.board, ride.exit, leg.end].every((t) => t % 60 === 0),
+    );
+  }
+  assert.equal(match.back.start, 13 * 3600);
+  // Leaving before the visit ends would be necessary for this earlier bus.
+  assert.deepEqual(
+    findVisits(
+      { A: links },
+      museum,
+      [runs[0], ride('47', 'B', 'A', 47130)],
+      900,
+      400,
+    ),
+    [],
+  );
+  const [walk] = findVisits({ museum: links }, museum, [], 500, 200);
+  assert.equal(walk.out.end - walk.out.start, 360);
+  assert.equal(walk.back.end - walk.back.start, 120);
+});

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import type { Leg, Match } from '@/lib/planner/search';
 import facts from '@/data/place-access.json';
@@ -50,7 +50,7 @@ function Journey({ leg, home }: { leg: Leg; home: boolean }) {
       )}
       <p>
         <strong>
-          {clock(minutes(leg.end) * 60)} ·{' '}
+          {clock(leg.end)} ·{' '}
           {home ? 'Back at your starting point' : 'Arrive at the venue'}
         </strong>
       </p>
@@ -64,6 +64,13 @@ export default function NeighborhoodPlanner({ names }: { names: string[] }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState<Result | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+    else if (result) headingRef.current?.focus();
+  }, [result, error]);
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -113,10 +120,13 @@ export default function NeighborhoodPlanner({ names }: { names: string[] }) {
       </section>
       <section className="planner-box">
         <h2>Plan your Saturday</h2>
-        <p>
-          Visit from noon to 1 pm. Leave at or after 9 am and return by 5 pm.
+        <p id="planner-scope">
+          Search seven cultural places on foot or by one direct bus or streetcar
+          each way. We check the 24 nearest stops at each end. Visit from noon
+          to 1 pm. Leave at or after 9 am and return by 5 pm.
         </p>
         <form
+          aria-describedby="planner-scope"
           onSubmit={submit}
           onChange={() => {
             setResult(null);
@@ -175,12 +185,20 @@ export default function NeighborhoodPlanner({ names }: { names: string[] }) {
           KCMO. Walking routes use OpenStreetMap.
         </small>
       </section>
-      <div aria-live="polite" aria-busy={busy}>
-        {error && <p className="planner-box">{error}</p>}
+      <div aria-busy={busy}>
+        {error && (
+          <p
+            className="planner-box planner-outcome"
+            ref={errorRef}
+            tabIndex={-1}
+          >
+            {error}
+          </p>
+        )}
         {result && (
           <section className="planner-box">
             <p className="atlas-kicker">Your Saturday</p>
-            <h2>
+            <h2 className="planner-outcome" ref={headingRef} tabIndex={-1}>
               {result.matches.length}{' '}
               {result.matches.length === 1 ? 'place fits' : 'places fit'} your
               round trip
@@ -225,7 +243,7 @@ export default function NeighborhoodPlanner({ names }: { names: string[] }) {
                     </p>
                     <p>
                       {(m.meters / 1609.344).toFixed(2)} mi walking total · Home
-                      by {clock(minutes(m.back.end) * 60)}
+                      by {clock(m.back.end)}
                     </p>
                     <details className="sat-itinerary">
                       <summary>See the round trip</summary>
@@ -250,10 +268,8 @@ export default function NeighborhoodPlanner({ names }: { names: string[] }) {
       <section className="planner-notes">
         <h2>What the planner checks</h2>
         <p>
-          Seven cultural destinations with Saturday hours. Each direction can be
-          walked or taken on one direct bus or streetcar. We check the 24
-          nearest stops at each end. Walking includes both directions outdoors.
-          Adult general admission and fares count toward your budget.
+          Walking includes both directions outdoors. Adult general admission and
+          fares count toward your budget.
         </p>
         <p>
           December 19{' '}

@@ -39,6 +39,11 @@ export type Match = {
 const noon = 12 * 3600;
 const one = 13 * 3600;
 
+// Schedule in the same whole minutes the itinerary shows. Allow the full walk
+// before a departure and start the final walk after the scheduled arrival.
+const roundUp = (seconds: number) => Math.ceil(seconds / 60) * 60;
+const roundDown = (seconds: number) => Math.floor(seconds / 60) * 60;
+
 function options(
   origin: Links,
   id: string,
@@ -52,10 +57,11 @@ function options(
   const end = home ? origin : venue.links;
   const direct = origin[id]?.[home ? 1 : 0];
   if (direct && direct[0] <= limit) {
-    const t = home ? one : noon - direct[1];
+    const duration = roundUp(direct[1]);
+    const t = home ? one : noon - duration;
     legs.push({
       start: t,
-      end: t + direct[1],
+      end: t + duration,
       meters: direct[0],
       bus: 0,
       rides: [],
@@ -68,25 +74,38 @@ function options(
     for (const call of calls) {
       const [stop, arr, dep, pick, drop] = call;
       const last = end[stop]?.[1];
-      if (last && drop === 0 && (home || arr + last[1] <= noon)) {
+      const arrival = roundUp(arr);
+      const board = roundDown(dep);
+      if (last && drop === 0 && (home || arrival + roundUp(last[1]) <= noon)) {
         for (const { call: b, walk: first } of boards) {
           const meters = first[0] + last[0];
           if (meters > limit || b[0] === stop) continue;
           legs.push({
-            start: b[2] - first[1],
-            end: arr + last[1],
+            start: roundDown(b[2]) - roundUp(first[1]),
+            end: arrival + roundUp(last[1]),
             meters,
             bus: route === 'STCR' ? 0 : 1,
             first,
             last,
             rides: [
-              { route, towards, from: b[0], to: stop, board: b[2], exit: arr },
+              {
+                route,
+                towards,
+                from: b[0],
+                to: stop,
+                board: roundDown(b[2]),
+                exit: arrival,
+              },
             ],
           });
         }
       }
       const first = start[stop]?.[0];
-      if (first && pick === 0 && dep - first[1] >= (home ? one : 9 * 3600))
+      if (
+        first &&
+        pick === 0 &&
+        board - roundUp(first[1]) >= (home ? one : 9 * 3600)
+      )
         boards.push({ call, walk: first });
     }
   }
