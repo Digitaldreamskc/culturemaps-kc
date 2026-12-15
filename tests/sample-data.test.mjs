@@ -87,3 +87,21 @@ test('every curated place has a sourced visit, a support action and a served sto
     }
   }
 });
+
+test('Saturday comparisons include feasible return service and stop-to-stop walking', () => {
+  const snapshot = JSON.parse(readFileSync(join(root, 'src/data/saturday-trips.json'), 'utf8'));
+  const seconds = time => time.split(':').map(Number).reduce((total, value) => total * 60 + value, 0);
+  assert.equal(new Date(snapshot.serviceDate + 'T12:00:00Z').getUTCDay(), 6);
+  assert.equal(snapshot.trips.length, 2);
+  for (const trip of snapshot.trips) {
+    for (const leg of [trip.outbound, trip.return]) {
+      assert.ok(snapshot.stops[leg.board] && snapshot.stops[leg.off]);
+      assert.ok(seconds(leg.depart) < seconds(leg.arrive));
+    }
+    assert.ok(seconds(trip.outbound.arrive) + trip.walks.toMuseum.seconds < 14 * 3600);
+    assert.ok(14 * 3600 + trip.walks.toReturnStop.seconds < seconds(trip.return.depart));
+    assert.equal(trip.walks.toStart.meters > 0, trip.outbound.board !== trip.return.off);
+    assert.equal(trip.admissionCents, 0);
+  }
+  assert.deepEqual(snapshot.trips.map(trip => 2000 - 2 * trip.fareEachWayCents - trip.admissionCents), [2000, 1600]);
+});

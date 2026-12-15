@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 const config: StorybookConfig = {
   framework: '@storybook/react-vite',
   stories: ['../stories/**/*.stories.tsx'],
+  staticDirs: [{ from: '../public/images', to: '/images' }],
   viteFinal: async config => ({
     ...config,
     esbuild: { jsx: "automatic" },

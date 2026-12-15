@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const LINKS = [
-  { href: '/', label: 'Map' },
+  { href: '/', label: 'Saturday' },
+  { href: '/map', label: 'Map' },
   { href: '/access', label: 'Access' },
   { href: '/submit', label: 'Suggest' },
   { href: '/admin', label: 'Review' },
@@ -36,7 +37,7 @@ export default function SiteHeader() {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? 'page' : undefined}
-                className={`rounded-full px-2.5 py-1.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine ${
+                className={`rounded-full px-2 py-1.5 text-[13px] sm:px-2.5 sm:text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine ${
                   active ? 'bg-pine text-foam' : 'text-ink/75 hover:bg-white hover:text-ink'
                 }`}
               >

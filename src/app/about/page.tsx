@@ -64,7 +64,7 @@ export default function AboutPage() {
       </section>
 
       <div className="mt-10 flex flex-wrap gap-3">
-        <Link href="/" className="btn-primary">
+        <Link href="/map/" className="btn-primary">
           Back to the map
         </Link>
         <Link href="/submit" className="btn-secondary">

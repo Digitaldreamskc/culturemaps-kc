@@ -253,7 +253,7 @@ export default function ReviewQueue() {
         {isSupabaseConfigured ? <LiveReview /> : <DemoReview />}
       </div>
       <div className="mt-8">
-        <Link href="/" className="btn-secondary">
+        <Link href="/map/" className="btn-secondary">
           Back to the map
         </Link>
       </div>

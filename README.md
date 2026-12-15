@@ -78,3 +78,18 @@ in demo mode. The street map and compare view open the same place details.
 - Each of the 19 curated records in `src/data/place-access.json` carries an admission source, support destination and review date. Update the date when the linked evidence is checked. Community submissions stay pending for these fields until researched.
 
 Run `npm run storybook` for directory, empty, loading, error, verified-place and community-record examples.
+
+## The $20 Saturday
+
+The homepage compares two fixed, stop-to-stop outings for December 19, 2026.
+The rider can change their budget and optional round-trip walking limit.
+Fares cover one adult, two rides, and free general admission. Walking distance
+comes from pedestrian routes, including the walk back to the original platform.
+The map lives at `/map/`; older links containing a map search or place ID redirect there.
+
+The dated schedule, stop IDs, feed version, and walking estimates are in
+`src/data/saturday-trips.json`. Download the [RideKC static feed](https://ridekc.org/static-gtfs)
+and run `python3 scripts/check-saturday-feed.py path/to/feed.zip` to confirm the
+service calendar, exceptions, direction, stop order, pickup, drop-off and times.
+A newer feed can omit archived trips. Check fares, museum hours, pedestrian routes,
+and dated alerts again before publishing a comparison for another Saturday.

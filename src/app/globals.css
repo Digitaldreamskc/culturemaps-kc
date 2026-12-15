@@ -161,3 +161,53 @@ body {
   stroke-width: 0.24em;
   stroke-linejoin: round;
 }
+
+.sat-page { padding-top: 1.5rem; padding-bottom: 3rem; }
+.sat-hero { display: grid; grid-template-columns: 1fr 0.84fr; background: #174d45; color: #fffaf1; overflow: hidden; border-radius: 1.5rem; }
+.sat-hero-copy { padding: clamp(1.5rem, 3vw, 3rem); align-self: center; }
+.sat-hero-copy .atlas-kicker { color: #d5e9d5; }
+.sat-hero h1 { @apply font-serif; font-size: clamp(2.8rem, 5.2vw, 5rem); line-height: 1; letter-spacing: -.045em; margin: 1rem 0; }
+.sat-hero-copy > p:nth-of-type(2) { max-width: 29rem; font-size: 1.1rem; line-height: 1.5; }
+.sat-hero-copy > span { display: block; margin-top: 1.3rem; font-size: .86rem; color: #d5e9d5; }
+.sat-hero figure { position: relative; min-height: 230px; }
+.sat-hero img { width: 100%; height: 100%; position: absolute; object-fit: cover; object-position: center 54%; }
+.sat-hero figcaption { position: absolute; bottom: .75rem; right: 1rem; color: white; background: #213c34e8; padding: .18rem .55rem; border-radius: .3rem; font-size: .75rem; }
+.sat-controls { display: grid; grid-template-columns: 1fr 9rem 10rem; align-items: start; gap: 1.3rem; margin: 1.7rem 0 1rem; }
+.sat-controls h2,.sat-notes h2 { @apply font-serif; font-size: 1.85rem; line-height: 1.2; }
+.sat-controls p,.sat-origin,.sat-notes p { color: #555248; line-height: 1.5; }
+.sat-controls p { max-width: 33rem; margin-top: .4rem; }
+.sat-field label { display: block; font-weight: 600; font-size: .86rem; }
+.sat-field input { @apply field; margin-top: .28rem; padding-block: .45rem; }
+.sat-field small { display: block; margin-top: .2rem; color: #625e54; }
+.sat-cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; align-items: start; }
+.sat-trip { @apply panel; padding: clamp(1rem,2vw,1.6rem); border-top: 4px solid #32786c; }
+.sat-bus { border-top-color: #a6532f; }
+.sat-route,.sat-walking { display: flex; gap: .45rem; align-items: center; }
+.sat-route { font-size: .78rem; letter-spacing: .065em; text-transform: uppercase; color: #225f54; font-weight: 700; }
+.sat-bus .sat-route { color: #934722; }
+.sat-trip h3 { @apply font-serif; font-size: 2rem; line-height: 1.15; margin-top: .5rem; }
+.sat-origin,.sat-times,.sat-walking { font-size: .92rem; }
+.sat-ledger { border-block: 1px solid #ded9cb; margin: 1rem 0; padding-top: .65rem; }
+.sat-ledger > div { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; margin-bottom: .35rem; }
+.sat-ledger dd { font-weight: 600; }
+.sat-balance { background: #e7efe2; padding: .38rem .65rem; border-radius: .45rem; margin-top: .65rem; }
+.sat-balance dd { @apply font-serif; font-size: 1.75rem; }
+.sat-times,.sat-limit { margin-top: .35rem; }
+.sat-limit { font-size: .88rem; color: #544435; font-weight: 600; }
+.sat-itinerary summary,.sat-notes summary { cursor: pointer; color: #195b50; font-weight: 700; margin-top: .8rem; }
+.sat-itinerary h4 { margin-top: .8rem; font-weight: 700; }
+.sat-itinerary ol { list-style: decimal; padding-left: 1.25rem; }
+.sat-itinerary li { margin-top: .35rem; }
+.sat-notes { margin-top: 1.8rem; max-width: 56rem; }
+.sat-notes p { margin-top: .6rem; }
+.sat-notes nav { display: flex; gap: .5rem 1.25rem; flex-wrap: wrap; margin-top: 1.25rem; }
+.sat-notes nav a { @apply atlas-link; }
+
+@media (max-width: 720px) {
+  .sat-page { padding-top: .8rem; }
+  .sat-hero { grid-template-columns: 1fr; }
+  .sat-hero figure { min-height: 150px; }
+  .sat-controls { grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .sat-controls > div:first-child { grid-column: 1 / -1; }
+  .sat-cards { grid-template-columns: 1fr; }
+}

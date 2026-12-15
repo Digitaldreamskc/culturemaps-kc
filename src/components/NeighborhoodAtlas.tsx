@@ -94,7 +94,7 @@ export function NeighborhoodComparison({ places, status, retry }: ComparisonProp
                   <select className="field mt-2" id={'area-'+i} value={name} onChange={e => i ? setSecond(e.target.value) : selectFirst(e.target.value)}>{shapes.map(a => <option key={a.name} disabled={a.name === (i ? first : second)}>{a.name}</option>)}</select>
                   {showDistricts && <p className="mt-2 text-xs text-ink/70">Council district at map label: {district?.name || 'Outside layer'}</p>}
                   <p className="mt-3 font-serif text-2xl">{records.length} {records.length === 1 ? 'place' : 'places'} documented</p>
-                  {records.length ? <ul className="mt-2 divide-y divide-mist">{records.map(p => <li key={p.id}><Link className="block py-1.5 text-sm font-semibold text-pine hover:underline" href={'/?place='+encodeURIComponent(p.id)}>{p.title} ›</Link></li>)}</ul> : <Link className="atlas-link" href="/submit">Suggest a place here</Link>}
+                  {records.length ? <ul className="mt-2 divide-y divide-mist">{records.map(p => <li key={p.id}><Link className="block py-1.5 text-sm font-semibold text-pine hover:underline" href={'/map/?place='+encodeURIComponent(p.id)}>{p.title} ›</Link></li>)}</ul> : <Link className="atlas-link" href="/submit">Suggest a place here</Link>}
                 </section>;
               })}
             </div>
@@ -103,7 +103,7 @@ export function NeighborhoodComparison({ places, status, retry }: ComparisonProp
             <details className="mt-5 rounded-2xl border border-mist bg-foam px-4 py-3 text-sm">
               <summary className="cursor-pointer font-semibold">{places.length - unassigned.length} of {places.length} places matched a named neighborhood</summary>
               <p className="mt-2 text-ink/75">These records fall outside the named polygons or lack a map pin. They remain in the directory.</p>
-              <ul className="mt-2">{unassigned.map(p => <li key={p.id}><Link className="atlas-link" href={'/?place='+encodeURIComponent(p.id)}>{p.title}</Link></li>)}</ul>
+              <ul className="mt-2">{unassigned.map(p => <li key={p.id}><Link className="atlas-link" href={'/map/?place='+encodeURIComponent(p.id)}>{p.title}</Link></li>)}</ul>
             </details>
           )}
           <p className="mt-5 max-w-3xl text-sm leading-6 text-ink/75">Counts include places in this directory whose pins fall inside a named city neighborhood. A zero means the directory has no mapped records there. Residents can suggest missing places. <Link href="/about" className="atlas-link">Sources and coverage</Link></p>
