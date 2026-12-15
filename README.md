@@ -1,6 +1,6 @@
 # CultureMap KC
 
-CultureMap KC is a community map of cultural places in Kansas City. Residents and visitors can browse museums, galleries, music venues, theaters, murals, and historic sites, open a place, and suggest one that is missing. A reviewer can approve or reject suggestions.
+CultureMap KC is the cultural access project within KC Atlas. Residents and visitors can browse museums, galleries, music venues, theaters, murals, and historic sites, open a place, and suggest one that is missing. A reviewer can approve or reject suggestions.
 
 This repository runs as a demo without any API keys. When Supabase or Mapbox environment variables are present, those live integrations are used instead of the fallbacks below.
 
@@ -62,3 +62,19 @@ This demo does not change a live database unless those Supabase keys are present
 - A Supabase project with `locations` and `location_submissions`, plus admin profiles.
 - A review of the sample descriptions before they are treated as a published guide.
 - A Mapbox token if the host content security policy only allows Mapbox tiles. The repo's Netlify config is unchanged and only allows Mapbox in `connect-src` and `img-src`, so the tokenless basemap is for local use and for hosts that allow OpenFreeMap.
+
+## KC Atlas cultural access project
+
+CultureMap accompanies [KC Atlas](https://kc-capital-atlas.vercel.app/).
+Open `/access/` to compare documented places in two neighborhoods. The
+comparison uses the active directory, including approved local suggestions
+in demo mode. The street map and compare view open the same place details.
+
+### Public data snapshot, December 15, 2026
+
+- [KCMO census neighborhoods](https://data.kcmo.org/d/vq6h-tqrf), WGS84 shapefile. The comparison includes 240 named features, omitting six unnamed features. Polygon rings were simplified by 0.00016 degrees and rounded to five decimal places. Place pins are assigned by point-in-polygon. Small positional differences can affect boundary-adjacent pins.
+- [KCMO council districts](https://maps2.kcmo.org/kcgis/rest/services/Data_Layers/Council_Districts/FeatureServer/0), all six districts. A district at a neighborhood label identifies the location of that label. The map shows intersections with other districts.
+- [RideKC GTFS](https://ridekc.org/static-gtfs), October 4, 2026 through January 2, 2027. For each curated pin, the nearest stop by great-circle distance was chosen from stops with scheduled pickups. Routes join stop times to trips and routes; opposite-direction stops may differ. OSRM pedestrian routes on [OpenStreetMap](https://routing.openstreetmap.de/) estimate distance from that stop to the pin. Use directions to check the route to an actual entrance.
+- Each of the 19 curated records in `src/data/place-access.json` carries an admission source, support destination and review date. Update the date when the linked evidence is checked. Community submissions stay pending for these fields until researched.
+
+Run `npm run storybook` for directory, empty, loading, error, verified-place and community-record examples.

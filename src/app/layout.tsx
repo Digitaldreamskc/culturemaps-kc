@@ -44,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="content">{children}</main>
         <footer className="border-t border-mist/80">
           <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-8 text-sm leading-6 text-ink/70 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-            <p>CultureMap KC, a community map of cultural places in Kansas City.</p>
+            <p>CultureMap KC, a cultural access project of <a className="atlas-link" href="https://kc-capital-atlas.vercel.app/">KC Atlas</a>.</p>
             <div className="flex gap-4 font-semibold">
               <Link href="/about" className="text-pine hover:underline">
                 About the demo

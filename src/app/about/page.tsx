@@ -10,9 +10,9 @@ export default function AboutPage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
       <p className="text-sm font-semibold uppercase tracking-[0.16em] text-pine">About</p>
-      <h1 className="mt-2 font-serif text-4xl text-ink sm:text-5xl">A community map for Kansas City culture</h1>
+      <h1 className="mt-2 font-serif text-4xl text-ink sm:text-5xl">CultureMap and KC Atlas</h1>
       <p className="mt-4 text-lg leading-8 text-ink/75">
-        CultureMap KC helps residents and visitors find museums, galleries, music venues, theaters, murals, and historic places, and gives neighbors a way to suggest a site that is missing.
+        CultureMap is a supporting project of <a className="atlas-link" href="https://kc-capital-atlas.vercel.app/">KC Atlas</a>. The Atlas documents Kansas City’s institutions and capital. CultureMap asks where people can reach culture, what a visit costs, and how residents can help sustain it.
       </p>
 
       <section className="panel mt-10 space-y-3 p-6 sm:p-8">
@@ -26,9 +26,15 @@ export default function AboutPage() {
       </section>
 
       <section className="panel mt-6 space-y-3 p-6 sm:p-8">
-        <h2 className="font-serif text-3xl">Sample data</h2>
+        <h2 className="font-serif text-3xl">Sources and coverage</h2>
         <p className="leading-7 text-ink/80">
-          Until a Supabase project is connected, the map uses a sample set of real public places in Kansas City. The short descriptions were written for this demo. They are not a live directory, and they are not quotes or statistics. Neighborhood names are general labels for browsing, not official boundaries.
+          The neighborhood comparison counts mapped directory records inside the city’s named <a className="atlas-link" href="https://data.kcmo.org/d/vq6h-tqrf">census neighborhood boundaries</a>. The optional <a className="atlas-link" href="https://maps2.kcmo.org/kcgis/rest/services/Data_Layers/Council_Districts/FeatureServer/0">council district outlines</a> show political geography. Boundaries are simplified for display. District and neighborhood boundaries were retrieved December 15, 2026. The directory begins with 19 places. A zero is a gap in this collection, and the map welcomes resident suggestions.
+        </p>
+        <p className="leading-7 text-ink/80">
+          We used the <a className="atlas-link" href="https://ridekc.org/static-gtfs">RideKC October 2026 schedule</a> (October 4 to January 2) to find the closest stop by straight-line distance among stops with scheduled pickups. Routes reflect the feed period. Walking estimates use <a className="atlas-link" href="https://routing.openstreetmap.de/">OpenStreetMap pedestrian routing</a> between the stop and the place pin. Confirm the entrance, crossings and service for your visit.
+        </p>
+        <p className="leading-7 text-ink/80">
+          Place cards link to admission information and a specific way to help. Published entrance or seating details appear where verified. New community records can appear before their visit details are researched.
         </p>
         <p className="leading-7 text-ink/80">
           The review queue starts with two sample suggestions, labeled Sample, so you can try approving one. Places you add, and approvals you make, stay in this browser. Clearing site data removes them. The sample set does not include a mural. Suggest one if you want that category in the queue.

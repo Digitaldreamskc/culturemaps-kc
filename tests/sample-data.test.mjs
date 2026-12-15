@@ -60,3 +60,30 @@ test('user-facing source has no em dashes', () => {
   }
   assert.deepEqual(offenders, []);
 });
+
+test('every curated place has a sourced visit, a support action and a served stop', () => {
+  const load = name => JSON.parse(readFileSync(join(root, 'src/data', name), 'utf8'));
+  const access = load('place-access.json');
+  const stops = load('ridekc-stops.json');
+  const ids = locations.map(place => place.id).sort();
+  assert.deepEqual(Object.keys(access).sort(), ids);
+  assert.deepEqual(Object.keys(stops).sort(), ids);
+  for (const id of ids) {
+    const visit = access[id];
+    assert.ok(visit.action && visit.cost && visit.checked);
+    for (const source of [visit.supportUrl, visit.costSource]) assert.equal(new URL(source).protocol, 'https:');
+    if (visit.access) assert.equal(new URL(visit.accessSource).protocol, 'https:');
+    const stop = stops[id];
+    assert.ok(stop.routes.length && stop.stopId && stop.stop);
+    assert.ok(stop.walkMiles >= 0 && inKansasCity(stop.lat, stop.lon));
+  }
+  const { neighborhoods, districts } = load('kc-boundaries.json');
+  assert.equal(new Set(neighborhoods.map(a => a.name)).size, neighborhoods.length);
+  assert.deepEqual(districts.map(d => d.name).sort(), ['1', '2', '3', '4', '5', '6']);
+  for (const area of [...neighborhoods, ...districts]) {
+    assert.ok(area.name && area.polygons.length && area.center.length === 2);
+    for (const polygon of area.polygons) for (const ring of polygon) {
+      assert.deepEqual(ring[0], ring.at(-1));
+    }
+  }
+});

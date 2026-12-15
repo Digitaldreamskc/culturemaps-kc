@@ -119,7 +119,9 @@ export default function Explorer() {
     if (!selectedId || !selected) return;
     const behavior = motionBehavior();
     if (window.innerWidth >= 1024) {
-      asideRef.current?.scrollTo({ top: 0, behavior });
+      const card = document.getElementById('place-detail');
+      const panel = asideRef.current;
+      if (card && panel) panel.scrollBy({ top: card.getBoundingClientRect().top - panel.getBoundingClientRect().top, behavior });
       return;
     }
     document.getElementById('map')?.scrollIntoView({ behavior, block: 'start' });
@@ -151,7 +153,7 @@ export default function Explorer() {
         </div>
       ) : (
         <>
-          <div className="order-1 my-3 h-[clamp(260px,40svh,440px)] lg:order-2 lg:my-0 lg:h-full lg:min-h-0">
+          <div className={`order-1 my-3 lg:order-2 lg:my-0 lg:h-full lg:min-h-0 ${selected ? 'h-[clamp(190px,27svh,320px)]' : 'h-[clamp(260px,40svh,440px)]'}`}>
             <div className="panel h-full overflow-hidden">
               {loading ? (
                 <div className="flex h-full items-center justify-center bg-[#e7f0ea]">
@@ -167,34 +169,38 @@ export default function Explorer() {
             ref={asideRef}
             className="order-2 flex min-h-0 flex-col gap-4 pb-6 lg:order-1 lg:-mx-2 lg:gap-3 lg:overflow-y-auto lg:px-2 lg:pb-0 [&>*]:shrink-0"
           >
-            <div className="space-y-3 lg:order-first lg:space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-pine">Kansas City</p>
-              <h1 className="font-serif text-3xl leading-tight text-ink sm:text-4xl">A map of the city&apos;s cultural places</h1>
-              <p className="text-sm leading-6 text-ink/75">
-                Browse museums, music, theater, and historic sites. Open a place, or suggest one for the review queue.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Link href="/submit" className="btn-primary">
-                  Suggest a place
-                </Link>
-                <Link href="/about" className="btn-secondary">
-                  How it works
-                </Link>
-              </div>
-            </div>
+            {!selected && (
+              <>
+                <div className="space-y-3 lg:order-first lg:space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-pine"><a href="https://kc-capital-atlas.vercel.app/">KC Atlas ↗</a> / CultureMap</p>
+                  <h1 className="font-serif text-3xl leading-tight text-ink sm:text-4xl">Access to culture in Kansas City</h1>
+                  <p className="text-sm leading-6 text-ink/75">
+                    Explore cultural places by neighborhood, plan the trip, and find a way to support each one.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Link href="/access" className="btn-primary">
+                      Compare neighborhoods
+                    </Link>
+                    <Link href="/submit" className="btn-secondary">
+                      Suggest a place
+                    </Link>
+                  </div>
+                </div>
 
-            {notice ? (
-              <p className="rounded-2xl border border-clay/30 bg-[#fff6ee] px-4 py-3 text-sm leading-6 text-ink">{notice}</p>
-            ) : source === 'live' ? (
-              <p className="text-sm text-ink/70">Showing places from the connected database.</p>
-            ) : (
-              <p className="rounded-2xl border border-clay/20 bg-foam px-4 py-3 text-sm leading-6 text-ink/80 shadow-sm">
-                <span className="font-semibold text-clay">Sample data.</span> Real Kansas City places, with short
-                descriptions written for this demo.{' '}
-                <Link href="/about" className="font-semibold text-pine underline-offset-2 hover:underline">
-                  About the sample
-                </Link>
-              </p>
+                {notice ? (
+                  <p className="rounded-2xl border border-clay/30 bg-[#fff6ee] px-4 py-3 text-sm leading-6 text-ink">{notice}</p>
+                ) : source === 'live' ? (
+                  <p className="text-sm text-ink/70">Showing places from the connected database.</p>
+                ) : (
+                  <p className="rounded-2xl border border-clay/20 bg-foam px-4 py-3 text-sm leading-6 text-ink/80 shadow-sm">
+                    <span className="font-semibold text-clay">Directory coverage.</span> A starting set of documented places, plus suggestions approved in this browser.{' '}
+                    <Link href="/about" className="font-semibold text-pine underline-offset-2 hover:underline">
+                      Sources
+                    </Link>
+                  </p>
+                )}
+
+              </>
             )}
 
             {selected && (

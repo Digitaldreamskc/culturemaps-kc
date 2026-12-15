@@ -1,5 +1,6 @@
 'use client';
 
+import PlaceAccess from '@/components/PlaceAccess';
 import { categoryColor, categoryLabel } from '@/lib/categories';
 import { mapsLink, safeHttpUrl } from '@/lib/urls';
 import { MapLocation } from '@/types/database';
@@ -40,6 +41,7 @@ export default function LocationDetail({ location, onClose, compact = false }: L
           <p className="rounded-xl bg-paper px-3 py-2 text-sm text-ink/70">{location.sourceNote}</p>
         )}
         {location.address && <p className="text-sm text-ink/80">{location.address}</p>}
+        <PlaceAccess location={location} />
         <div className="flex flex-wrap gap-2">
           {website && (
             <a href={website} target="_blank" rel="noopener noreferrer" className="btn-secondary">

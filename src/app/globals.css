@@ -132,3 +132,32 @@ body {
     animation: none;
   }
 }
+
+.atlas-kicker {
+  @apply text-xs font-semibold uppercase tracking-[0.14em] text-pine;
+}
+
+.atlas-link {
+  @apply font-semibold text-pine underline decoration-pine/35 underline-offset-2 hover:decoration-pine;
+}
+
+.atlas-map {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 47vh, 510px);
+  background: #f3f1e8;
+}
+
+.atlas-map path[fill-rule] {
+  cursor: pointer;
+}
+
+.atlas-map-label {
+  pointer-events: none;
+  font-weight: 700;
+  fill: #213e37;
+  paint-order: stroke;
+  stroke: #fffaf1;
+  stroke-width: 0.24em;
+  stroke-linejoin: round;
+}
