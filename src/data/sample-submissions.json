@@ -1,0 +1,35 @@
+[
+  {
+    "id": "sample-submission-haw",
+    "name": "Haw Contemporary",
+    "category": "gallery",
+    "description": "Sample queue item. Gallery at 1600 Liberty Street in the West Bottoms.",
+    "website": "https://hawcontemporary.com",
+    "address": "1600 Liberty Street, Kansas City, MO 64102",
+    "latitude": 39.0941369,
+    "longitude": -94.6030284,
+    "neighborhood": "West Bottoms",
+    "status": "pending",
+    "sample": true,
+    "submitted_by": null,
+    "contact_email": null,
+    "created_at": "2026-03-02T15:00:00.000Z",
+    "updated_at": "2026-03-02T15:00:00.000Z"
+  },
+  {
+    "id": "sample-submission-kc-ballet",
+    "name": "Kansas City Ballet",
+    "category": "theater",
+    "description": "Sample queue item. Performance home of Kansas City Ballet at 500 West Pershing Road, near Union Station.",
+    "address": "500 West Pershing Road, Kansas City, MO 64108",
+    "latitude": 39.0837239,
+    "longitude": -94.5902209,
+    "neighborhood": "Crown Center",
+    "status": "pending",
+    "sample": true,
+    "submitted_by": null,
+    "contact_email": null,
+    "created_at": "2026-02-20T15:00:00.000Z",
+    "updated_at": "2026-02-20T15:00:00.000Z"
+  }
+]

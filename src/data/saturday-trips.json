@@ -1,0 +1,128 @@
+{
+  "serviceDate": "2026-12-19",
+  "checked": "2026-12-15",
+  "feedVersion": "October 2026_20261014",
+  "feedSHA256": "4e6ccfba96c5c9aaa166f5e80ce18474a58823fd9dbf2f8b3b287db5937b839a",
+  "stops": {
+    "1607": {
+      "name": "Crossroads, 19th & Main",
+      "latitude": 39.090282,
+      "longitude": -94.58372
+    },
+    "1609": {
+      "name": "Crossroads, 19th & Main",
+      "latitude": 39.09058,
+      "longitude": -94.583569
+    },
+    "1628": {
+      "name": "Art Museums, 45th & Main",
+      "latitude": 39.045893,
+      "longitude": -94.586873
+    },
+    "1816": {
+      "name": "Art Museums, 45th & Main",
+      "latitude": 39.045936,
+      "longitude": -94.586609
+    },
+    "47": {
+      "name": "Shops at Blue Parkway & Kensington",
+      "latitude": 39.034101,
+      "longitude": -94.534061
+    },
+    "4700038": {
+      "name": "Cleaver II & Locust",
+      "latitude": 39.042157,
+      "longitude": -94.580423
+    },
+    "4700169": {
+      "name": "Cleaver II & Rockhill",
+      "latitude": 39.041844,
+      "longitude": -94.578787
+    }
+  },
+  "destination": {
+    "name": "Museum north plaza steps",
+    "latitude": 39.0458324,
+    "longitude": -94.5802231
+  },
+  "trips": [
+    {
+      "neighborhood": "Crossroads",
+      "mode": "Streetcar",
+      "route": "KC Streetcar",
+      "fareEachWayCents": 0,
+      "admissionCents": 0,
+      "outbound": {
+        "tripId": "404991",
+        "serviceId": "34.39.2",
+        "routeId": "601",
+        "board": "1607",
+        "off": "1628",
+        "depart": "10:38:00",
+        "arrive": "10:53:00"
+      },
+      "return": {
+        "tripId": "404767",
+        "serviceId": "34.39.2",
+        "routeId": "601",
+        "board": "1816",
+        "off": "1609",
+        "depart": "14:21:00",
+        "arrive": "14:36:00"
+      },
+      "walks": {
+        "toMuseum": {
+          "meters": 771.1,
+          "seconds": 618.6
+        },
+        "toReturnStop": {
+          "meters": 743.3,
+          "seconds": 594.5
+        },
+        "toStart": {
+          "meters": 60.2,
+          "seconds": 47.9
+        }
+      }
+    },
+    {
+      "neighborhood": "Mount Cleveland",
+      "mode": "Bus",
+      "route": "RideKC Route 47",
+      "fareEachWayCents": 200,
+      "admissionCents": 0,
+      "outbound": {
+        "tripId": "404210",
+        "serviceId": "34.0.2",
+        "routeId": "47",
+        "board": "47",
+        "off": "4700038",
+        "depart": "10:39:49",
+        "arrive": "10:51:10"
+      },
+      "return": {
+        "tripId": "404195",
+        "serviceId": "34.0.2",
+        "routeId": "47",
+        "board": "4700169",
+        "off": "47",
+        "depart": "14:27:22",
+        "arrive": "14:38:16"
+      },
+      "walks": {
+        "toMuseum": {
+          "meters": 705.2,
+          "seconds": 566.4
+        },
+        "toReturnStop": {
+          "meters": 601.7,
+          "seconds": 481.5
+        },
+        "toStart": {
+          "meters": 0,
+          "seconds": 0
+        }
+      }
+    }
+  ]
+}

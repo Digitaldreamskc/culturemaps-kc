@@ -1,0 +1,218 @@
+{
+  "sample-nelson-atkins": {
+    "stop": "On Cleaver II Blvd At Locust Westbound",
+    "stopId": "4700038",
+    "lat": 39.042157,
+    "lon": -94.580423,
+    "miles": 0.2,
+    "routes": [
+      "47 Martin Luther King Jr."
+    ],
+    "walkMiles": 0.22
+  },
+  "sample-kemper": {
+    "stop": "Art Museums (45th & Main St)",
+    "stopId": "1816",
+    "lat": 39.045936,
+    "lon": -94.586609,
+    "miles": 0.08,
+    "routes": [
+      "KC Streetcar"
+    ],
+    "walkMiles": 0.13
+  },
+  "sample-wwi-museum": {
+    "stop": "WWI Museum & Memorial (27th & Main)",
+    "stopId": "1620",
+    "lat": 39.078566,
+    "lon": -94.584645,
+    "miles": 0.16,
+    "routes": [
+      "KC Streetcar"
+    ],
+    "walkMiles": 0.27
+  },
+  "sample-american-jazz-museum": {
+    "stop": "On 18th At Vine Westbound",
+    "stopId": "1080159",
+    "lat": 39.091238,
+    "lon": -94.563274,
+    "miles": 0.03,
+    "routes": [
+      "18 Indiana"
+    ],
+    "walkMiles": 0.13
+  },
+  "sample-nlbm": {
+    "stop": "On 18th At Highland Eastbound",
+    "stopId": "110030",
+    "lat": 39.091107,
+    "lon": -94.562279,
+    "miles": 0.03,
+    "routes": [
+      "18 Indiana"
+    ],
+    "walkMiles": 0.03
+  },
+  "sample-union-station": {
+    "stop": "Union Station (Pershing & Main St)",
+    "stopId": "1619",
+    "lat": 39.08445,
+    "lon": -94.583924,
+    "miles": 0.0,
+    "routes": [
+      "KC Streetcar"
+    ],
+    "walkMiles": 0.0
+  },
+  "sample-central-library": {
+    "stop": "Library (9th & Main St)",
+    "stopId": "1603",
+    "lat": 39.10305,
+    "lon": -94.583139,
+    "miles": 0.05,
+    "routes": [
+      "KC Streetcar"
+    ],
+    "walkMiles": 0.12
+  },
+  "sample-city-market": {
+    "stop": "River Market (3rd & Grand)",
+    "stopId": "1600",
+    "lat": 39.110246,
+    "lon": -94.581659,
+    "miles": 0.05,
+    "routes": [
+      "KC Streetcar"
+    ],
+    "walkMiles": 0.07
+  },
+  "sample-country-club-plaza": {
+    "stop": "On 47th At Broadway Wb Fs",
+    "stopId": "10719",
+    "lat": 39.042394,
+    "lon": -94.591816,
+    "miles": 0.06,
+    "routes": [
+      "107 7th Street - Parallel"
+    ],
+    "walkMiles": 0.14
+  },
+  "sample-mutual-musicians": {
+    "stop": "On 18th At Highland Eastbound",
+    "stopId": "110030",
+    "lat": 39.091107,
+    "lon": -94.562279,
+    "miles": 0.06,
+    "routes": [
+      "18 Indiana"
+    ],
+    "walkMiles": 0.07
+  },
+  "sample-kauffman-center": {
+    "stop": "Kauffman Center (16th & Main St)",
+    "stopId": "1606",
+    "lat": 39.094329,
+    "lon": -94.58353,
+    "miles": 0.22,
+    "routes": [
+      "KC Streetcar"
+    ],
+    "walkMiles": 0.26
+  },
+  "sample-starlight": {
+    "stop": "Kc Zoo Main Entrance",
+    "stopId": "53100",
+    "lat": 39.008114,
+    "lon": -94.529579,
+    "miles": 0.18,
+    "routes": [
+      "18 Indiana"
+    ],
+    "walkMiles": 0.54
+  },
+  "sample-midland": {
+    "stop": "Metro Center (12th & Main St)",
+    "stopId": "1604",
+    "lat": 39.099829,
+    "lon": -94.583256,
+    "miles": 0.07,
+    "routes": [
+      "KC Streetcar"
+    ],
+    "walkMiles": 0.1
+  },
+  "sample-folly": {
+    "stop": "On 12th Between Broadway And Central Eastbound",
+    "stopId": "25001",
+    "lat": 39.100027,
+    "lon": -94.587482,
+    "miles": 0.02,
+    "routes": [
+      "101 State",
+      "11 Northeast-Westside",
+      "12 12th Street",
+      "18 Indiana",
+      "23 23rd Street"
+    ],
+    "walkMiles": 0.04
+  },
+  "sample-gem-theater": {
+    "stop": "On 18th At Highland Eastbound",
+    "stopId": "110030",
+    "lat": 39.091107,
+    "lon": -94.562279,
+    "miles": 0.02,
+    "routes": [
+      "18 Indiana"
+    ],
+    "walkMiles": 0.02
+  },
+  "sample-uptown": {
+    "stop": "On Broadway At 37th Southbound",
+    "stopId": "5100118",
+    "lat": 39.060442,
+    "lon": -94.590628,
+    "miles": 0.04,
+    "routes": [
+      "35 35th Street"
+    ],
+    "walkMiles": 0.06
+  },
+  "sample-knuckleheads": {
+    "stop": "On Front St At Olive Eb",
+    "stopId": "1730701",
+    "lat": 39.12435,
+    "lon": -94.554655,
+    "miles": 0.42,
+    "routes": [
+      "210 Front Street"
+    ],
+    "walkMiles": 0.55
+  },
+  "sample-green-lady": {
+    "stop": "On Grand At 19th Southbound Farside",
+    "stopId": "2800195",
+    "lat": 39.090168,
+    "lon": -94.581469,
+    "miles": 0.09,
+    "routes": [
+      "201 North Oak",
+      "550 Lee's Summit Express",
+      "85 Paseo"
+    ],
+    "walkMiles": 0.1
+  },
+  "sample-belger": {
+    "stop": "On Grand At 22nd Southbound",
+    "stopId": "2220019",
+    "lat": 39.086449,
+    "lon": -94.581633,
+    "miles": 0.11,
+    "routes": [
+      "201 North Oak",
+      "85 Paseo"
+    ],
+    "walkMiles": 0.35
+  }
+}

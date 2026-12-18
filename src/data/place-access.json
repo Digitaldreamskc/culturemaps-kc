@@ -1,0 +1,161 @@
+{
+  "sample-nelson-atkins": {
+    "cost": "Free general admission. Reserve a timed ticket.",
+    "costSource": "https://nelson-atkins.org/visit/frequently-asked-questions/",
+    "action": "Join the museum",
+    "supportUrl": "https://nelson-atkins.org/membership",
+    "checked": "2026-12-15",
+    "access": "Accessible entrances from the garage and through Thou Mayest.",
+    "accessSource": "https://nelson-atkins.org/visit/frequently-asked-questions/"
+  },
+  "sample-kemper": {
+    "cost": "Free museum admission.",
+    "costSource": "https://www.kemperart.org/visit",
+    "action": "Become a member",
+    "supportUrl": "https://www.kemperart.org/memberships",
+    "checked": "2026-12-15"
+  },
+  "sample-wwi-museum": {
+    "cost": "Adults $19.50 for general admission. Tower and featured exhibitions cost extra.",
+    "costSource": "https://www.theworldwar.org/plan-your-visit",
+    "action": "Volunteer at the museum",
+    "supportUrl": "https://www.theworldwar.org/support/volunteer",
+    "checked": "2026-12-15",
+    "access": "The galleries accommodate wheelchairs. The Liberty Memorial Tower requires stairs.",
+    "accessSource": "https://theworldwar.org/faq"
+  },
+  "sample-american-jazz-museum": {
+    "cost": "Adults $15. Ages 6 to 18 pay $10. Ages 5 and under enter free.",
+    "costSource": "https://americanjazzmuseum.org/visit/",
+    "action": "Become a member",
+    "supportUrl": "https://americanjazzmuseum.org/membership",
+    "checked": "2026-12-15",
+    "access": "A loaner wheelchair is available at visitor services.",
+    "accessSource": "https://americanjazzmuseum.org/visit/"
+  },
+  "sample-nlbm": {
+    "cost": "Adults $15. Ages 5 to 12 pay $12. Children under 5 enter free.",
+    "costSource": "https://www.nlbm.com/visit/purchase-tickets/",
+    "action": "Buy museum admission",
+    "supportUrl": "https://www.nlbm.com/visit/purchase-tickets/",
+    "checked": "2026-12-15",
+    "access": "Wheelchair users can tour the galleries. A loaner wheelchair is available from security.",
+    "accessSource": "https://www.nlbm.com/visit/upcoming-events/"
+  },
+  "sample-union-station": {
+    "cost": "Free station entry. Science City and other attractions have separate admission.",
+    "costSource": "https://unionstation.org/pricing-and-admission-at-union-station-kansas-city/",
+    "action": "Join Union Station",
+    "supportUrl": "https://unionstation.org/union-station-memberships/",
+    "checked": "2026-12-15",
+    "access": "Wheelchair drop-off is available at the Pershing Road entrance and the west circle drive.",
+    "accessSource": "https://unionstation.org/union-station-kansas-city-amenities/"
+  },
+  "sample-central-library": {
+    "cost": "Free to visit the library.",
+    "costSource": "https://kclibrary.org/locations/central",
+    "action": "Give to the library",
+    "supportUrl": "https://kclibrary.org/donate",
+    "checked": "2026-12-15",
+    "access": "Use the 10th Street accessible entrance east of the main doors. An elevator serves the first floor.",
+    "accessSource": "https://kclibrary.org/accessibility"
+  },
+  "sample-city-market": {
+    "cost": "Free market events are listed on the calendar. Check the entry for your date.",
+    "costSource": "https://thecitymarketkc.org/events/",
+    "action": "Shop the market merchants",
+    "supportUrl": "https://thecitymarketkc.org/merchants/",
+    "checked": "2026-12-15",
+    "access": "Most market areas and buildings are accessible. Call 816-842-1271 about a specific destination.",
+    "accessSource": "https://thecitymarketkc.org/world-cup-plan-your-visit/"
+  },
+  "sample-country-club-plaza": {
+    "cost": "Browse the outdoor shopping district freely. Shops and events set their own prices.",
+    "costSource": "https://countryclubplaza.com/",
+    "action": "Shop the district directory",
+    "supportUrl": "https://countryclubplaza.com/stores",
+    "checked": "2026-12-15"
+  },
+  "sample-mutual-musicians": {
+    "cost": "The late-night jam requires a $15 nightly membership.",
+    "costSource": "https://artskcgo.com/event/mutual-musicians-foundation-late-night-jam-session/",
+    "action": "Attend the foundation’s jam session",
+    "supportUrl": "https://artskcgo.com/event/mutual-musicians-foundation-late-night-jam-session/",
+    "checked": "2026-12-15"
+  },
+  "sample-kauffman-center": {
+    "cost": "Ticket prices vary by performance.",
+    "costSource": "https://tickets.kauffmancenter.org/events",
+    "action": "Give to the Kauffman Center",
+    "supportUrl": "https://give.kauffmancenter.org/donate",
+    "checked": "2026-12-15",
+    "access": "Contact the ticket office for accessible seating options.",
+    "accessSource": "https://www.kauffmancenter.org/accessibility/"
+  },
+  "sample-starlight": {
+    "cost": "Ticketed performances. Free community tickets are distributed through partner organizations.",
+    "costSource": "https://www.kcstarlight.com/engage/access/community-tickets/",
+    "action": "Volunteer as an Ambassador",
+    "supportUrl": "https://www.kcstarlight.com/support/get-involved/volunteer-at-starlight/",
+    "checked": "2026-12-15",
+    "access": "Accessible seating is available at most price levels.",
+    "accessSource": "https://www.kcstarlight.com/visit-starlight/plan-your-visit/"
+  },
+  "sample-midland": {
+    "cost": "Ticket prices vary by show.",
+    "costSource": "https://www.midlandkc.com/events",
+    "action": "Buy tickets for a show",
+    "supportUrl": "https://www.midlandkc.com/events",
+    "checked": "2026-12-15",
+    "access": "Accessible seating depends on the configuration for the show. Check the venue’s seating guidance before booking.",
+    "accessSource": "https://www.midlandkc.com/venue-info/frequently-asked-questions"
+  },
+  "sample-uptown": {
+    "cost": "Ticket prices vary by show.",
+    "costSource": "https://uptowntheater.com/event-location/theater/",
+    "action": "Buy tickets for a show",
+    "supportUrl": "https://uptowntheater.com/event-location/theater/",
+    "checked": "2026-12-15",
+    "access": "The orchestra level is accessible. Use the ADA ticket filter for removable seats in row M.",
+    "accessSource": "https://www.uptowntheater.com/faq.html"
+  },
+  "sample-knuckleheads": {
+    "cost": "Ticket prices vary by show.",
+    "costSource": "https://tickets.knuckleheadskc.com/",
+    "action": "Buy tickets for a show",
+    "supportUrl": "https://tickets.knuckleheadskc.com/",
+    "checked": "2026-12-15",
+    "access": "The venue reports wheelchair access and accessible tables.",
+    "accessSource": "https://knuckleheadskc.com/frequently-asked-questions"
+  },
+  "sample-folly": {
+    "cost": "Ticket prices vary by performance.",
+    "costSource": "https://follytheater.org/upcoming-events/",
+    "action": "Volunteer at the Folly",
+    "supportUrl": "https://follytheater.org/donations/volunteer-at-the-folly/",
+    "checked": "2026-12-15",
+    "access": "Reserve accessible orchestra seating in advance.",
+    "accessSource": "https://follytheater.org/plan-your-visit/"
+  },
+  "sample-gem-theater": {
+    "cost": "Admission depends on the event. Check with the presenting organization.",
+    "costSource": "https://americanjazzmuseum.org/gem-theater/",
+    "action": "Join the American Jazz Museum, the theater’s operator",
+    "supportUrl": "https://americanjazzmuseum.org/membership",
+    "checked": "2026-12-15"
+  },
+  "sample-green-lady": {
+    "cost": "Contact the lounge for the current door charge.",
+    "costSource": "https://greenladylounge.com/crm.asp?action=contactus",
+    "action": "Join the membership perks program",
+    "supportUrl": "https://greenladylounge.com/membership-perks-program.html",
+    "checked": "2026-12-15"
+  },
+  "sample-belger": {
+    "cost": "Visits to the Walnut Street location are by appointment. Ask about admission when booking.",
+    "costSource": "https://belgerarts.org/pages/visiting-info",
+    "action": "Shop the gallery gift shop",
+    "supportUrl": "https://belgerarts.org/pages/gallery-gift-shop",
+    "checked": "2026-12-15"
+  }
+}

@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# Copied from maplibre-gl during predev and prebuild.
+/public/maplibre-gl-worker.js
+
 # production
 /build
 
@@ -41,3 +44,5 @@ yarn-error.log*
 next-env.d.ts
 
 .vercel
+
+/storybook-static/

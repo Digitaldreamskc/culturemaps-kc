@@ -1,6 +1,15 @@
-export const dynamic = "force-dynamic";
-import HomeClient from './HomeClient';
+import NeighborhoodPlanner from '@/components/NeighborhoodPlanner';
+import boundaries from '@/data/kc-boundaries.json';
 
-export default function Page() {
-  return <HomeClient />;
+export const metadata = {
+  title: 'The $20 Saturday | CultureMap',
+  description:
+    'Find Saturday cultural visits within your round-trip budget and walking limit.',
+};
+export default function Home() {
+  return (
+    <NeighborhoodPlanner
+      names={boundaries.neighborhoods.map((n) => n.name).sort()}
+    />
+  );
 }

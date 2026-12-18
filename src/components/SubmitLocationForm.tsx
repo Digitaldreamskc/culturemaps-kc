@@ -1,17 +1,20 @@
 'use client';
 
-import { useState, FormEvent } from 'react';
+import { FormEvent, useState } from 'react';
+import Link from 'next/link';
+import { CATEGORIES } from '@/lib/categories';
+import { addDemoSubmission, DemoSubmission } from '@/lib/demo-store';
+import { Placement } from '@/lib/geocode';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { LocationCategory } from '@/types/database';
 
 interface FormData {
   name: string;
-  category: LocationCategory;
+  category: '' | LocationCategory;
   description: string;
   website: string;
   photoUrl: string;
   address: string;
-  latitude: number;
-  longitude: number;
   submittedBy: string;
   contactEmail: string;
   consent: boolean;
@@ -19,314 +22,256 @@ interface FormData {
 
 const initialFormData: FormData = {
   name: '',
-  category: 'other',
+  category: '',
   description: '',
   website: '',
   photoUrl: '',
   address: '',
-  latitude: 0,
-  longitude: 0,
   submittedBy: '',
   contactEmail: '',
   consent: false,
 };
 
-const categories: { value: LocationCategory; label: string }[] = [
-  { value: 'mural', label: 'Mural' },
-  { value: 'museum', label: 'Museum' },
-  { value: 'music_venue', label: 'Music Venue' },
-  { value: 'gallery', label: 'Gallery' },
-  { value: 'historic_place', label: 'Historic Place' },
-  { value: 'theater', label: 'Theater' },
-  { value: 'other', label: 'Other' },
-];
+const placementCopy: Record<Placement, string> = {
+  mapped: 'A reviewer can approve it to put a pin on the map.',
+  'no-address': 'It has no map pin yet because no street address was included.',
+  'lookup-failed': 'It has no map pin yet because the address could not be located.',
+  'outside-area': 'It has no map pin because the address is outside the Kansas City area.',
+};
 
 export default function SubmitLocationForm() {
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
+  const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
+  const [success, setSuccess] = useState<{ placement: Placement } | null>(null);
 
-  const validateForm = (): boolean => {
-    const newErrors: Partial<Record<keyof FormData, string>> = {};
+  function validate(data: FormData) {
+    const nextErrors: Partial<Record<keyof FormData, string>> = {};
+    if (!data.name.trim()) nextErrors.name = 'Place name is required.';
+    if (!data.category) nextErrors.category = 'Choose a category.';
+    if (!data.description.trim()) nextErrors.description = 'Description is required.';
+    else if (data.description.trim().length > 300) nextErrors.description = 'Keep the description to 300 characters.';
+    if (data.contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.contactEmail)) {
+      nextErrors.contactEmail = 'Enter a valid email or leave this blank.';
+    }
+    if (data.website && !/^https?:\/\/.+/i.test(data.website.trim())) {
+      nextErrors.website = 'Use a full http or https link, or leave this blank.';
+    }
+    if (!data.consent) nextErrors.consent = 'Confirm this is a public cultural place.';
+    return nextErrors;
+  }
 
-    // Required fields
-    if (!formData.name.trim()) {
-      newErrors.name = 'Location name is required';
-    }
-    if (!formData.category) {
-      newErrors.category = 'Category is required';
-    }
-    if (!formData.description.trim()) {
-      newErrors.description = 'Description is required';
-    } else if (formData.description.length > 300) {
-      newErrors.description = 'Description must be 300 characters or less';
-    }
-    if (!formData.consent) {
-      newErrors.consent = 'You must agree to the terms';
-    }
-
-    // Optional field validations
-    if (formData.contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.contactEmail)) {
-      newErrors.contactEmail = 'Invalid email format';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    
-    if (!validateForm()) {
-      return;
-    }
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    const nextErrors = validate(formData);
+    setErrors(nextErrors);
+    setFormError(null);
+    if (Object.keys(nextErrors).length > 0) return;
 
     setIsSubmitting(true);
-
     try {
-      const response = await fetch('/api/submit', {
+      const response = await fetch('/api/submit/', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
-
-      if (!response.ok) {
-        throw new Error('Failed to submit location');
+      const payload = (await response.json()) as {
+        error?: string;
+        mode?: 'demo' | 'live';
+        placement?: Placement;
+        submission?: DemoSubmission;
+      };
+      if (!response.ok || !payload.placement) {
+        throw new Error(payload.error || 'The suggestion could not be saved.');
       }
-
-      const data = await response.json();
-      console.log('Submission successful:', data);
-      
-      // Show success message
-      setShowSuccess(true);
-      
-      // Reset form after 3 seconds
-      setTimeout(() => {
-        setFormData(initialFormData);
-        setShowSuccess(false);
-        setIsSubmitting(false);
-      }, 3000);
+      if (payload.mode === 'demo' && payload.submission) {
+        addDemoSubmission(payload.submission);
+      }
+      setSuccess({ placement: payload.placement });
     } catch (error) {
-      console.error('Error submitting form:', error);
+      setFormError(error instanceof Error ? error.message : 'The suggestion could not be saved.');
+    } finally {
       setIsSubmitting(false);
-      // You might want to show an error message to the user here
     }
-  };
+  }
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    const { name, value, type } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value
+  function updateField(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
+    const { name, value, type } = event.target;
+    setFormData((current) => ({
+      ...current,
+      [name]: type === 'checkbox' ? (event.target as HTMLInputElement).checked : value,
     }));
-  };
+  }
+
+  if (success) {
+    return (
+      <div className="panel p-6 sm:p-8">
+        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-pine">Saved</p>
+        <h2 className="mt-2 font-serif text-3xl">Thanks. The suggestion is in the review queue.</h2>
+        <p className="mt-3 text-ink/75">
+          {isSupabaseConfigured
+            ? 'It was sent to the connected database.'
+            : 'This demo saved it in this browser only. Clearing site data removes it.'}{' '}
+          {placementCopy[success.placement]}
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/admin" className="btn-primary">
+            Open the review queue
+          </Link>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => {
+              setFormData(initialFormData);
+              setSuccess(null);
+            }}
+          >
+            Suggest another place
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <h2 className="text-2xl font-bold text-gray-900 mb-6">Submit a Cultural Location</h2>
-      
-      {showSuccess && (
-        <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
-          <p className="text-green-800">Thanks! Your submission will be reviewed.</p>
-        </div>
+    <form onSubmit={handleSubmit} className="panel space-y-6 p-6 sm:p-8" noValidate>
+      {formError && (
+        <p className="rounded-2xl border border-clay/30 bg-[#fff6ee] px-4 py-3 text-sm text-ink" role="alert">
+          {formError}
+        </p>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Location Name */}
-        <div>
-          <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
-            Location Name *
-          </label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            className={`w-full px-3 py-2 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-              errors.name ? 'border-red-500' : 'border-gray-300'
-            }`}
-          />
-          {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
-        </div>
+      <div>
+        <label htmlFor="name" className="text-sm font-semibold text-ink">
+          Place name
+        </label>
+        <input id="name" name="name" value={formData.name} onChange={updateField} maxLength={120} className="field mt-2" />
+        {errors.name && <p className="mt-1 text-sm text-clay">{errors.name}</p>}
+      </div>
 
-        {/* Category */}
-        <div>
-          <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-1">
-            Category *
-          </label>
-          <select
-            id="category"
-            name="category"
-            value={formData.category}
-            onChange={handleChange}
-            className={`w-full px-3 py-2 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-              errors.category ? 'border-red-500' : 'border-gray-300'
-            }`}
-          >
-            {Array.isArray(categories) && categories.map(category => (
-              <option key={category.value} value={category.value}>
-                {category.label}
-              </option>
-            ))}
-          </select>
-          {errors.category && <p className="mt-1 text-sm text-red-600">{errors.category}</p>}
-        </div>
+      <div>
+        <label htmlFor="category" className="text-sm font-semibold text-ink">
+          Category
+        </label>
+        <select id="category" name="category" value={formData.category} onChange={updateField} className="field mt-2">
+          <option value="">Choose one</option>
+          {CATEGORIES.map((category) => (
+            <option key={category.value} value={category.value}>
+              {category.label}
+            </option>
+          ))}
+        </select>
+        {errors.category && <p className="mt-1 text-sm text-clay">{errors.category}</p>}
+      </div>
 
-        {/* Description */}
+      <div>
+        <label htmlFor="description" className="text-sm font-semibold text-ink">
+          Description
+        </label>
+        <textarea
+          id="description"
+          name="description"
+          value={formData.description}
+          onChange={updateField}
+          rows={4}
+          maxLength={300}
+          className="field mt-2"
+        />
+        <div className="mt-1 flex items-start justify-between gap-3 text-sm">
+          {errors.description ? <p className="text-clay">{errors.description}</p> : <p className="text-ink/60">What would a visitor want to know?</p>}
+          <p className="shrink-0 text-ink/50">{formData.description.length}/300</p>
+        </div>
+      </div>
+
+      <fieldset className="space-y-5">
+        <legend className="text-sm font-semibold text-ink">Optional details</legend>
         <div>
-          <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
-            Description * (max 300 characters)
+          <label htmlFor="address" className="text-sm font-semibold text-ink">
+            Street address
           </label>
-          <textarea
-            id="description"
-            name="description"
-            value={formData.description}
-            onChange={handleChange}
-            rows={4}
-            maxLength={300}
-            className={`w-full px-3 py-2 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-              errors.description ? 'border-red-500' : 'border-gray-300'
-            }`}
-          />
-          <div className="flex justify-between mt-1">
-            {errors.description && <p className="text-sm text-red-600">{errors.description}</p>}
-            <p className="text-sm text-gray-500">
-              {formData.description.length}/300 characters
+          <input id="address" name="address" value={formData.address} onChange={updateField} maxLength={200} className="field mt-2" />
+          <p className="mt-1 text-sm text-ink/60">
+            A Kansas City address is looked up on OpenStreetMap so the pin can be placed. No map key is required.
+          </p>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="website" className="text-sm font-semibold text-ink">
+              Website
+            </label>
+            <input
+              id="website"
+              name="website"
+              type="url"
+              value={formData.website}
+              onChange={updateField}
+              placeholder="https://"
+              className="field mt-2"
+            />
+            {errors.website && <p className="mt-1 text-sm text-clay">{errors.website}</p>}
+          </div>
+          <div>
+            <label htmlFor="photoUrl" className="text-sm font-semibold text-ink">
+              Photo link
+            </label>
+            <input
+              id="photoUrl"
+              name="photoUrl"
+              type="url"
+              value={formData.photoUrl}
+              onChange={updateField}
+              placeholder="https://"
+              className="field mt-2"
+            />
+          </div>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="submittedBy" className="text-sm font-semibold text-ink">
+              Your name
+            </label>
+            <input id="submittedBy" name="submittedBy" value={formData.submittedBy} onChange={updateField} maxLength={80} className="field mt-2" />
+          </div>
+          <div>
+            <label htmlFor="contactEmail" className="text-sm font-semibold text-ink">
+              Contact email
+            </label>
+            <input
+              id="contactEmail"
+              name="contactEmail"
+              type="email"
+              value={formData.contactEmail}
+              onChange={updateField}
+              className="field mt-2"
+            />
+            {errors.contactEmail && <p className="mt-1 text-sm text-clay">{errors.contactEmail}</p>}
+            <p className="mt-1 text-sm text-ink/60">
+              {isSupabaseConfigured
+                ? 'Stored with the suggestion in the connected database.'
+                : 'In this demo it stays in this browser with the suggestion.'}
             </p>
           </div>
         </div>
+      </fieldset>
 
-        {/* Website */}
-        <div>
-          <label htmlFor="website" className="block text-sm font-medium text-gray-700 mb-1">
-            Website or Social Media Link
-          </label>
+      <div>
+        <label className="flex items-start gap-3 text-sm leading-6 text-ink/80">
           <input
-            type="url"
-            id="website"
-            name="website"
-            value={formData.website}
-            onChange={handleChange}
-            placeholder="https://"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            type="checkbox"
+            name="consent"
+            checked={formData.consent}
+            onChange={updateField}
+            className="mt-1 h-4 w-4 rounded border-mist text-pine focus:ring-pine"
           />
-        </div>
+          <span>I confirm this is a public cultural place and I am fine sharing it for review.</span>
+        </label>
+        {errors.consent && <p className="mt-1 text-sm text-clay">{errors.consent}</p>}
+      </div>
 
-        {/* Photo URL */}
-        <div>
-          <label htmlFor="photoUrl" className="block text-sm font-medium text-gray-700 mb-1">
-            Photo URL
-          </label>
-          <input
-            type="url"
-            id="photoUrl"
-            name="photoUrl"
-            value={formData.photoUrl}
-            onChange={handleChange}
-            placeholder="https://"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          />
-        </div>
-
-        {/* Address */}
-        <div>
-          <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-1">
-            Address
-          </label>
-          <input
-            type="text"
-            id="address"
-            name="address"
-            value={formData.address}
-            onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          />
-        </div>
-
-        {/* Submitted By */}
-        <div>
-          <label htmlFor="submittedBy" className="block text-sm font-medium text-gray-700 mb-1">
-            Your Name or Alias
-          </label>
-          <input
-            type="text"
-            id="submittedBy"
-            name="submittedBy"
-            value={formData.submittedBy}
-            onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          />
-        </div>
-
-        {/* Contact Email */}
-        <div>
-          <label htmlFor="contactEmail" className="block text-sm font-medium text-gray-700 mb-1">
-            Contact Email
-          </label>
-          <input
-            type="email"
-            id="contactEmail"
-            name="contactEmail"
-            value={formData.contactEmail}
-            onChange={handleChange}
-            className={`w-full px-3 py-2 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-              errors.contactEmail ? 'border-red-500' : 'border-gray-300'
-            }`}
-          />
-          {errors.contactEmail && (
-            <p className="mt-1 text-sm text-red-600">{errors.contactEmail}</p>
-          )}
-        </div>
-
-        {/* Consent Checkbox */}
-        <div className="flex items-start">
-          <div className="flex items-center h-5">
-            <input
-              type="checkbox"
-              id="consent"
-              name="consent"
-              checked={formData.consent}
-              onChange={handleChange}
-              className={`h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 ${
-                errors.consent ? 'border-red-500' : ''
-              }`}
-            />
-          </div>
-          <div className="ml-3">
-            <label htmlFor="consent" className="text-sm text-gray-700">
-              I confirm this is a public cultural site and agree to share it with the community *
-            </label>
-            {errors.consent && (
-              <p className="mt-1 text-sm text-red-600">{errors.consent}</p>
-            )}
-          </div>
-        </div>
-
-        {/* Submit Button */}
-        <div>
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className={`
-              w-full px-4 py-2 text-white font-medium rounded-lg
-              ${isSubmitting 
-                ? 'bg-blue-400 cursor-not-allowed' 
-                : 'bg-blue-600 hover:bg-blue-700'
-              }
-              focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500
-              transition-colors duration-200
-            `}
-          >
-            {isSubmitting ? 'Submitting...' : 'Submit Location'}
-          </button>
-        </div>
-      </form>
-    </div>
+      <button type="submit" className="btn-primary w-full sm:w-auto" disabled={isSubmitting}>
+        {isSubmitting ? 'Saving suggestion' : 'Submit suggestion'}
+      </button>
+    </form>
   );
-} 
+}

@@ -1,6 +1,4 @@
-import SubmitLocationForm from '@/components/SubmitLocationForm';
-
-export type LocationCategory = 
+export type LocationCategory =
   | 'museum'
   | 'gallery'
   | 'music_venue'
@@ -29,10 +27,47 @@ export interface Location {
   address?: string;
   website?: string;
   phone?: string;
+  photo_url?: string;
   custom_icon_url?: string;
   category_icon_url?: string;
   created_at: string;
   updated_at: string;
+}
+
+export interface RecordSource {
+  label: string;
+  recordId: string;
+  url: string;
+}
+
+export interface FundingRecord {
+  agency: string;
+  awardId: string;
+  amount: string;
+  recipient: string;
+  purpose: string;
+  url: string;
+}
+
+export interface SupportLink {
+  label: string;
+  url: string;
+}
+
+export interface AtRiskRecord {
+  status: string;
+  summary: string;
+  sourceLabel: string;
+  sourceUrl: string;
+}
+
+export interface MapLocation extends Location {
+  neighborhood?: string;
+  sourceNote?: string;
+  sources?: RecordSource[];
+  funding?: FundingRecord[];
+  atRisk?: AtRiskRecord;
+  support?: SupportLink;
 }
 
 export interface LocationSubmission {
@@ -72,4 +107,4 @@ export interface Database {
       };
     };
   };
-} 
+}

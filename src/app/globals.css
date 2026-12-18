@@ -3,70 +3,239 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(1100px 480px at 0% -10%, rgba(181, 82, 42, 0.08), transparent 55%),
+    radial-gradient(900px 420px at 100% 0%, rgba(15, 92, 86, 0.1), transparent 50%),
+    #f6f1e8;
+  color: #1e1a17;
 }
 
-/* Mapbox Popup Styles */
-.mapboxgl-popup {
-  z-index: 1000 !important;
+@layer components {
+  .page-grid {
+    @apply mx-auto max-w-[1408px] px-4 sm:px-6 lg:px-12 xl:px-16;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-full bg-pine px-5 py-2.5 text-sm font-semibold text-foam shadow-sm transition hover:bg-pine/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-full border border-mist bg-foam px-5 py-2.5 text-sm font-semibold text-ink shadow-sm transition hover:border-ink/20 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-mist bg-foam px-3 py-2.5 text-base text-ink shadow-sm outline-none transition placeholder:text-ink/35 focus:border-pine focus:ring-2 focus:ring-pine/20;
+  }
+
+  .panel {
+    @apply rounded-3xl border border-mist bg-foam shadow-card;
+  }
 }
 
-.mapboxgl-popup-content {
-  padding: 0 !important;
-  border-radius: 8px !important;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.2) !important;
-  min-width: 300px !important;
-  min-height: 200px !important;
-  background: white !important;
-  color: black !important;
-  font-family: system-ui, -apple-system, sans-serif !important;
+.culture-marker,
+.culture-cluster {
+  position: relative;
+  padding: 0;
+  border: 2px solid #fffdf8;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow:
+    0 1px 2px rgba(30, 26, 23, 0.28),
+    0 8px 16px rgba(30, 26, 23, 0.18);
 }
 
-.mapboxgl-popup-close-button {
-  padding: 4px 8px !important;
-  font-size: 20px !important;
-  color: #666 !important;
-  background: transparent !important;
-  border: none !important;
-  cursor: pointer !important;
+.culture-marker {
+  width: 16px;
+  height: 16px;
 }
 
-.mapboxgl-popup-close-button:hover {
-  background: rgba(0,0,0,0.05) !important;
-  color: #333 !important;
+.culture-marker.is-selected {
+  width: 22px;
+  height: 22px;
+  border-width: 3px;
+  box-shadow:
+    0 0 0 6px rgba(255, 253, 248, 0.96),
+    0 0 0 9px #1e1a17,
+    0 12px 22px rgba(30, 26, 23, 0.35);
+  z-index: 4;
 }
 
-.mapboxgl-popup-tip {
-  border-top-color: white !important;
-  border-bottom-color: white !important;
+.culture-marker-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: #1e1a17;
+  color: #fffdf8;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  pointer-events: none;
+  box-shadow: 0 8px 18px rgba(30, 26, 23, 0.28);
 }
 
-/* Debug styles */
-.mapboxgl-popup-content {
-  border: 2px solid red !important;
+.culture-cluster {
+  display: grid;
+  min-width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0 10px;
+  border-width: 3px;
+  background: #0f5c56;
+  color: #fffdf8;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
 }
 
-.mapboxgl-popup-content > div {
-  border: 2px solid blue !important;
+.culture-cluster.is-large {
+  min-width: 48px;
+  height: 48px;
+  font-size: 15px;
 }
+
+#map {
+  scroll-margin-top: 7rem;
+}
+
+.maplibregl-ctrl-top-right {
+  top: 10px;
+  right: 10px;
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 11px;
+  background: rgba(255, 253, 248, 0.92) !important;
+}
+
+.maplibregl-ctrl-group {
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(30, 26, 23, 0.12) !important;
+}
+
+@media (max-width: 1023px) {
+  .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) {
+    width: 28px;
+    min-height: 28px;
+    margin: 8px !important;
+    padding: 0 !important;
+    border-radius: 8px;
+    background: #fffdf8 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin,
+  .animate-pulse {
+    animation: none;
+  }
+}
+
+.atlas-kicker {
+  @apply text-xs font-semibold uppercase tracking-[0.14em] text-pine;
+}
+
+.atlas-link {
+  @apply font-semibold text-pine underline decoration-pine/35 underline-offset-2 hover:decoration-pine;
+}
+
+.atlas-map {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 47vh, 510px);
+  background: #f3f1e8;
+}
+
+.atlas-map path[fill-rule] {
+  cursor: pointer;
+}
+
+.atlas-map-label {
+  pointer-events: none;
+  font-weight: 700;
+  fill: #213e37;
+  paint-order: stroke;
+  stroke: #fffaf1;
+  stroke-width: 0.24em;
+  stroke-linejoin: round;
+}
+
+.sat-page { padding-top: 1.5rem; padding-bottom: 3rem; }
+.sat-hero { display: grid; grid-template-columns: 1fr 0.84fr; background: #174d45; color: #fffaf1; overflow: hidden; border-radius: 1.5rem; }
+.sat-hero-copy { padding: clamp(1.5rem, 3vw, 3rem); align-self: center; }
+.sat-hero-copy .atlas-kicker { color: #d5e9d5; }
+.sat-hero h1 { @apply font-serif; font-size: clamp(2.8rem, 5.2vw, 5rem); line-height: 1; letter-spacing: -.045em; margin: 1rem 0; }
+.sat-hero-copy > p:nth-of-type(2) { max-width: 29rem; font-size: 1.1rem; line-height: 1.5; }
+.sat-hero-copy > span { display: block; margin-top: 1.3rem; font-size: .86rem; color: #d5e9d5; }
+.sat-hero figure { position: relative; min-height: 230px; }
+.sat-hero img { width: 100%; height: 100%; position: absolute; object-fit: cover; object-position: center 54%; }
+.sat-hero figcaption { position: absolute; bottom: .75rem; right: 1rem; color: white; background: #213c34e8; padding: .18rem .55rem; border-radius: .3rem; font-size: .75rem; }
+.sat-controls { display: grid; grid-template-columns: 1fr 9rem 10rem; align-items: start; gap: 1.3rem; margin: 1.7rem 0 1rem; }
+.sat-controls h2,.sat-notes h2 { @apply font-serif; font-size: 1.85rem; line-height: 1.2; }
+.sat-controls p,.sat-origin,.sat-notes p { color: #555248; line-height: 1.5; }
+.sat-controls p { max-width: 33rem; margin-top: .4rem; }
+.sat-field label { display: block; font-weight: 600; font-size: .86rem; }
+.sat-field input { @apply field; margin-top: .28rem; padding-block: .45rem; }
+.sat-field small { display: block; margin-top: .2rem; color: #625e54; }
+.sat-cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; align-items: start; }
+.sat-trip { @apply panel; padding: clamp(1rem,2vw,1.6rem); border-top: 4px solid #32786c; }
+.sat-bus { border-top-color: #a6532f; }
+.sat-route,.sat-walking { display: flex; gap: .45rem; align-items: center; }
+.sat-route { font-size: .78rem; letter-spacing: .065em; text-transform: uppercase; color: #225f54; font-weight: 700; }
+.sat-bus .sat-route { color: #934722; }
+.sat-trip h3 { @apply font-serif; font-size: 2rem; line-height: 1.15; margin-top: .5rem; }
+.sat-origin,.sat-times,.sat-walking { font-size: .92rem; }
+.sat-ledger { border-block: 1px solid #ded9cb; margin: 1rem 0; padding-top: .65rem; }
+.sat-ledger > div { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; margin-bottom: .35rem; }
+.sat-ledger dd { font-weight: 600; }
+.sat-balance { background: #e7efe2; padding: .38rem .65rem; border-radius: .45rem; margin-top: .65rem; }
+.sat-balance dd { @apply font-serif; font-size: 1.75rem; }
+.sat-times,.sat-limit { margin-top: .35rem; }
+.sat-limit { font-size: .88rem; color: #544435; font-weight: 600; }
+.sat-itinerary summary,.sat-notes summary { cursor: pointer; color: #195b50; font-weight: 700; margin-top: .8rem; }
+.sat-itinerary h4 { margin-top: .8rem; font-weight: 700; }
+.sat-itinerary ol { list-style: decimal; padding-left: 1.25rem; }
+.sat-itinerary li { margin-top: .35rem; }
+.sat-notes { margin-top: 1.8rem; max-width: 56rem; }
+.sat-notes p { margin-top: .6rem; }
+.sat-notes nav { display: flex; gap: .5rem 1.25rem; flex-wrap: wrap; margin-top: 1.25rem; }
+.sat-notes nav a { @apply atlas-link; }
+
+@media (max-width: 720px) {
+  .sat-page { padding-top: .8rem; }
+  .sat-hero { grid-template-columns: 1fr; }
+  .sat-hero figure { min-height: 150px; }
+  .sat-controls { grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .sat-controls > div:first-child { grid-column: 1 / -1; }
+  .sat-cards { grid-template-columns: 1fr; }
+}
+
+.planner-box { margin:1.4rem 0; padding:clamp(1.2rem,2.8vw,2.4rem); border:1px solid #d8d5c7; border-radius:1.2rem; background:#fffdf7; }
+.planner-box h2,.planner-notes h2,.planner-results h3 { @apply font-serif; font-size:clamp(1.6rem,3vw,2.25rem); line-height:1.15; margin:.35rem 0 .65rem; }
+.planner-fields { display:grid; grid-template-columns:2fr 1fr 1.25fr auto; gap:1rem; align-items:end; margin:1.25rem 0 .8rem; }
+.planner-fields input { width:100%; }
+.planner-box small,.planner-notes { color:#57574c; }
+.planner-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:1rem; margin-top:1rem; align-items:start; }
+.planner-results article { border-top:3px solid #347267; padding:1rem; background:#f4f4e9; }
+.planner-results h3 { font-size:1.55rem; }
+.planner-results section { margin:.8rem 0; }
+.planner-results h4 { font-weight:700; }
+.planner-notes { max-width:75ch; }
+.planner-notes p { margin:.65rem 0; }
+@media(max-width:800px){.planner-fields{grid-template-columns:1fr 1fr}.planner-fields button,.planner-fields .sat-field:first-child{grid-column:1/-1}}
+
+.planner-outcome { scroll-margin-block-start: 8rem; }
+.planner-outcome:focus-visible { outline: 2px solid #174d45; outline-offset: 4px; }
