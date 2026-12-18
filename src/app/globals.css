@@ -126,6 +126,17 @@ body {
   box-shadow: 0 8px 20px rgba(30, 26, 23, 0.12) !important;
 }
 
+@media (max-width: 1023px) {
+  .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) {
+    width: 28px;
+    min-height: 28px;
+    margin: 8px !important;
+    padding: 0 !important;
+    border-radius: 8px;
+    background: #fffdf8 !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-spin,
   .animate-pulse {

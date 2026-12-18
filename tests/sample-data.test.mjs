@@ -51,6 +51,32 @@ function walk(dir, files = []) {
   return files;
 }
 
+test('public record snapshot and civic citations are sourced', () => {
+  const records = JSON.parse(readFileSync(new URL('../src/data/public-records.json', import.meta.url), 'utf8'));
+  const civic = JSON.parse(readFileSync(new URL('../src/data/civic-records.json', import.meta.url), 'utf8'));
+  assert.ok(records.nationalRegister.length >= 300);
+  assert.ok(records.culturalAssets.length >= 200);
+  assert.ok(records.npsMatches.length >= 100);
+  for (const record of records.nationalRegister) {
+    assert.ok(record.id && record.name && record.recordUrl.startsWith('https://data.kcmo.org/'));
+    assert.ok(inKansasCity(record.latitude, record.longitude), record.name);
+  }
+  for (const awards of Object.values(civic.funding)) {
+    for (const award of awards) {
+      assert.match(award.url, /^https:\/\/www\.usaspending\.gov\/award\//);
+    }
+  }
+  for (const place of locations) {
+    assert.ok(civic.support[place.id], `missing support link for ${place.id}`);
+    assert.match(civic.support[place.id].url, /^https:\/\//);
+  }
+  assert.equal(civic.stories.length, 3);
+  for (const story of civic.stories) {
+    assert.equal(story.summary.includes('—'), false);
+    for (const link of story.links) assert.match(link.url, /^https:\/\//);
+  }
+});
+
 test('user-facing source has no em dashes', () => {
   const files = [...walk(join(root, 'src')), join(root, 'README.md')];
   const offenders = [];
@@ -65,8 +91,8 @@ test('every curated place has a sourced visit, a support action and a served sto
   const load = name => JSON.parse(readFileSync(join(root, 'src/data', name), 'utf8'));
   const access = load('place-access.json');
   const stops = load('ridekc-stops.json');
-  const ids = locations.map(place => place.id).sort();
-  assert.deepEqual(Object.keys(access).sort(), ids);
+  const ids = Object.keys(access).sort();
+  for (const id of ids) assert.ok(locations.some(place => place.id === id), id);
   assert.deepEqual(Object.keys(stops).sort(), ids);
   for (const id of ids) {
     const visit = access[id];

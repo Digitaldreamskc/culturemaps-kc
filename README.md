@@ -35,7 +35,9 @@ The review queue starts with two sample suggestions so that step works before yo
 
 ## Sample data
 
-Without Supabase, the map reads `src/data/sample-locations.json`. Those are real public places in Kansas City. The short descriptions were written for this demo. They are not a live directory, quotes, or statistics. Neighborhood labels are general browsing labels, not official boundaries.
+Without Supabase, the map reads `src/data/sample-locations.json` and the committed public-record snapshot in `src/data/public-records.json`. Refresh that snapshot with `npm run sync:records`. The snapshot comes from Open Data KC: the National Register of Historic Places extract and the Cultural Asset Inventory. The sync also queries the National Park Service NPGallery for matching listing numbers. The NPS map service query is included, and the snapshot records it when that service does not answer. Short descriptions were written for this demo. They are not a live directory, quotes, or statistics. Neighborhood labels are general browsing labels, not official boundaries.
+
+Public funding badges cite USAspending awards. Places at risk cite a documented closure. Neighborhood stories summarize Speaking of Kansas City oral history collections and link to those pages. Each place card includes a how-to-support link.
 
 `src/data/sample-submissions.json` seeds the review queue with two pending suggestions. Each description starts with "Sample queue item." Approving one adds it to the map in `localStorage` under `culturemap-kc-demo-v1`. Rejecting one leaves the map unchanged. Clearing site data for this origin removes demo suggestions and approved pins. The original sample places come back on the next visit.
 

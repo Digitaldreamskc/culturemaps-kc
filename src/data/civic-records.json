@@ -1,0 +1,129 @@
+{
+  "funding": {
+    "sample-nelson-atkins": [
+      {
+        "agency": "Institute of Museum and Library Services",
+        "awardId": "MA-20-17-0317-17",
+        "amount": "$377,914",
+        "recipient": "Nelson Gallery Foundation",
+        "purpose": "Deaf Culture Project interpretation at the Nelson-Atkins Museum of Art",
+        "url": "https://www.usaspending.gov/award/ASST_NON_MA-20-17-0317-17_474"
+      }
+    ],
+    "sample-kemper": [
+      {
+        "agency": "National Endowment for the Arts",
+        "awardId": "1863553-44-21",
+        "amount": "$40,000",
+        "recipient": "Kemper Museum Operating Foundation",
+        "purpose": "Exhibition of works by Dyani White Hawk, including a catalogue and outreach",
+        "url": "https://www.usaspending.gov/award/ASST_NON_1863553-44-21_417"
+      }
+    ],
+    "sample-american-jazz-museum": [
+      {
+        "agency": "Institute of Museum and Library Services",
+        "awardId": "MH-257835-OMS-25",
+        "amount": "$159,620",
+        "recipient": "American Jazz Museum, Inc.",
+        "purpose": "Inventory, catalog, and digitize part of the John H. Baker film collection",
+        "url": "https://www.usaspending.gov/award/ASST_NON_MH-257835-OMS-25_474"
+      }
+    ],
+    "sample-kauffman-center": [
+      {
+        "agency": "National Endowment for the Arts",
+        "awardId": "1830335-54-18",
+        "amount": "$25,000",
+        "recipient": "Kauffman Center for the Performing Arts",
+        "purpose": "Future Stages Festival",
+        "url": "https://www.usaspending.gov/award/ASST_NON_1830335-54-18_417"
+      }
+    ],
+    "sample-starlight": [
+      {
+        "agency": "National Endowment for the Arts",
+        "awardId": "1884101-28-21",
+        "amount": "$2,943.53",
+        "recipient": "Starlight Theatre Association of Kansas City, Inc.",
+        "purpose": "Community engagement activities related to a production of Sister Act",
+        "url": "https://www.usaspending.gov/award/ASST_NON_1884101-28-21_417"
+      }
+    ]
+  },
+  "atRisk": {
+    "sample-garment-museum": {
+      "status": "Closed",
+      "summary": "The Historic Garment District Museum closed on August 30, 2024, after the Poindexter Building was sold. The collection moved to the Kansas City Museum.",
+      "sourceLabel": "KCUR, August 23, 2024",
+      "sourceUrl": "https://www.kcur.org/arts-life/2024-08-23/museum-dedicated-to-kansas-citys-influential-garment-district-closing-after-2-decades"
+    },
+    "sample-arabia": {
+      "status": "Closed",
+      "summary": "The Steamboat Arabia Museum closed its River Market galleries on November 30, 2026, after the city lease was not renewed. The operators are looking for a new home for the collection.",
+      "sourceLabel": "KSHB, December 1, 2026",
+      "sourceUrl": "https://www.kshb.com/news/local-news/kansas/johnson-county/the-story-must-continue-steamboat-arabia-museum-closes-after-35-years-in-the-river-market-eyes-new-home"
+    },
+    "sample-green-lady": {
+      "status": "Temporarily closed",
+      "summary": "Green Lady Lounge says it is temporarily closed after an HVAC fire and that shows moved next door to Black Dolphin.",
+      "sourceLabel": "Green Lady Lounge",
+      "sourceUrl": "https://greenladylounge.com/"
+    }
+  },
+  "support": {
+    "sample-nelson-atkins": { "label": "Membership", "url": "https://www.nelson-atkins.org/membership/" },
+    "sample-kemper": { "label": "Support the museum", "url": "https://www.kemperart.org/support" },
+    "sample-wwi-museum": { "label": "Support the museum", "url": "https://www.theworldwar.org/support/home" },
+    "sample-american-jazz-museum": { "label": "Membership", "url": "https://americanjazzmuseum.org/membership/" },
+    "sample-nlbm": { "label": "Donate", "url": "https://www.nlbm.com/donations/" },
+    "sample-union-station": { "label": "Support Union Station", "url": "https://unionstation.org/support-union-station-kansas-city/" },
+    "sample-central-library": { "label": "Donate to the library", "url": "https://kclibrary.org/donate" },
+    "sample-city-market": { "label": "City Market", "url": "https://thecitymarketkc.org/" },
+    "sample-country-club-plaza": { "label": "Country Club Plaza", "url": "https://countryclubplaza.com/" },
+    "sample-mutual-musicians": { "label": "Mutual Musicians Foundation", "url": "https://www.themutualmusiciansfoundation.com/" },
+    "sample-kauffman-center": { "label": "Ways to give", "url": "https://www.kauffmancenter.org/ways-to-give/" },
+    "sample-starlight": { "label": "Give to Starlight", "url": "https://www.kcstarlight.com/give/" },
+    "sample-midland": { "label": "The Midland", "url": "https://www.midlandkc.com/" },
+    "sample-folly": { "label": "Donate", "url": "https://follytheater.org/donations/" },
+    "sample-gem-theater": { "label": "Membership", "url": "https://americanjazzmuseum.org/membership/" },
+    "sample-uptown": { "label": "Uptown Theater", "url": "https://uptowntheater.com/" },
+    "sample-knuckleheads": { "label": "Knuckleheads", "url": "https://knuckleheadskc.com/" },
+    "sample-green-lady": { "label": "Green Lady Lounge", "url": "https://greenladylounge.com/" },
+    "sample-belger": { "label": "Membership", "url": "https://belgerarts.org/pages/membership" },
+    "sample-garment-museum": { "label": "Kansas City Museum, collection steward", "url": "https://museumofkansascity.org/" },
+    "sample-arabia": { "label": "Steamboat Arabia Museum", "url": "https://www.1856.com/" }
+  },
+  "stories": [
+    {
+      "id": "18th-and-vine",
+      "neighborhood": "18th and Vine",
+      "title": "18th and Vine in the library oral histories",
+      "summary": "Speaking of Kansas City, a Kansas City Public Library project, publishes interviews tagged to 18th and Vine. The collection includes Arrington Bubble Klice, recorded in 1976, recalling nightlife and culture in the neighborhood, and Charles Allen, recorded in 2025, discussing family nightclubs Club Sands and Birdland and musicians who played there, including Jay McShann and Miles Davis.",
+      "links": [
+        { "label": "18th and Vine interviews", "url": "https://speakingofkc.org/neighborhood/18th-vine" },
+        { "label": "American Jazz Museum", "url": "https://americanjazzmuseum.org/" }
+      ]
+    },
+    {
+      "id": "west-bottoms",
+      "neighborhood": "West Bottoms",
+      "title": "West Bottoms work, neighborhood, and the 1951 flood",
+      "summary": "Speaking of Kansas City lists West Bottoms interviews, including Elvira Ramirez, recorded about 1977, who recalls her family living in the Central Industrial District near her father's job at the Armour packing house, and her memories of the 1951 flood. The library's Voices from the Past series covers Mexican American neighborhoods and rebuilding after that flood.",
+      "links": [
+        { "label": "West Bottoms interviews", "url": "https://speakingofkc.org/neighborhood/west-bottoms" },
+        { "label": "Library note on the oral histories", "url": "https://kclibrary.org/news/2026-09/how-library%E2%80%99s-oral-histories-helped-shape-1951-kansas-city-flood-exhibition" }
+      ]
+    },
+    {
+      "id": "westside",
+      "neighborhood": "Westside",
+      "title": "Westside voices in Missouri Valley Special Collections",
+      "summary": "Speaking of Kansas City lists Westside interviews, including Dolores Rodriguez, recorded in 1987, recalling Adams and Switzer schools, Guadalupe Church, and fiestas at the Guadalupe Center. The Kansas City Public Library describes Irene Ruiz interviews with nearly 60 Westside residents, now the Hispanic Oral History Collection in Missouri Valley Special Collections.",
+      "links": [
+        { "label": "Westside interviews", "url": "https://speakingofkc.org/neighborhood/westside" },
+        { "label": "Library note on the Westside interviews", "url": "https://kclibrary.org/news/2026-09/how-library%E2%80%99s-oral-histories-helped-shape-1951-kansas-city-flood-exhibition" }
+      ]
+    }
+  ]
+}

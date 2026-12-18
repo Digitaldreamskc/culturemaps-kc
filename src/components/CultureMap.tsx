@@ -135,6 +135,7 @@ export default function CultureMap({ locations, selectedId, onSelect }: CultureM
       container.style.width = '100%';
       container.style.height = '100%';
 
+      const compactAttribution = window.matchMedia('(max-width: 1023px)').matches;
       map = new maplibregl.Map({
         container,
         style: token
@@ -142,6 +143,7 @@ export default function CultureMap({ locations, selectedId, onSelect }: CultureM
           : OPENFREEMAP_STYLE,
         center: KC_CENTER,
         zoom: INITIAL_ZOOM,
+        attributionControl: { compact: compactAttribution },
       });
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
       mapRef.current = map;
@@ -286,6 +288,16 @@ export default function CultureMap({ locations, selectedId, onSelect }: CultureM
         map.resize();
         setStatus('ready');
         syncMarkers();
+        const collapseAttribution = () => {
+          if (!window.matchMedia('(max-width: 1023px)').matches) return;
+          const attrib = container.querySelector('.maplibregl-ctrl-attrib');
+          if (!attrib) return;
+          attrib.classList.add('maplibregl-compact');
+          attrib.classList.remove('maplibregl-compact-show');
+          attrib.removeAttribute('open');
+        };
+        collapseAttribution();
+        map.on('idle', collapseAttribution);
       });
 
       map.on('idle', () => syncMarkers());

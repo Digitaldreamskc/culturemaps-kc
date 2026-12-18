@@ -37,6 +37,9 @@ export default function AboutPage() {
           Place cards link to admission information and a specific way to help. Published entrance or seating details appear where verified. New community records can appear before their visit details are researched.
         </p>
         <p className="leading-7 text-ink/80">
+          The map also uses a committed Open Data KC snapshot of the National Register extract and the cultural asset inventory. National Park Service listing numbers appear where the NPGallery search matched a city record. Public funding badges appear only where a USAspending award names the organization. Places at risk are limited to documented closures. Neighborhood stories summarize Speaking of Kansas City oral history collections.
+        </p>
+        <p className="leading-7 text-ink/80">
           The review queue starts with two sample suggestions, labeled Sample, so you can try approving one. Places you add, and approvals you make, stay in this browser. Clearing site data removes them. The sample set does not include a mural. Suggest one if you want that category in the queue.
         </p>
       </section>

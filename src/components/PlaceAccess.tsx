@@ -30,7 +30,7 @@ export default function PlaceAccess({ location }: { location: MapLocation }) {
       </div>
       <div className="space-y-1 py-3"><h3 className="atlas-kicker">How to support</h3>
         {visit ? <><a className="atlas-link" href={visit.supportUrl}>{visit.action} ↗</a>
-          <p className="text-xs text-ink/65">Venue sources checked <time dateTime={visit.checked}>December 15, 2026</time>.</p></> : <p>A verified support link is pending for this community record.</p>}
+          <p className="text-xs text-ink/65">Venue sources checked <time dateTime={visit.checked}>December 15, 2026</time>.</p></> : location.support ? <a className="atlas-link" href={location.support.url}>{location.support.label}</a> : <p>A verified support link is pending for this community record.</p>}
       </div>
     </section>
   );

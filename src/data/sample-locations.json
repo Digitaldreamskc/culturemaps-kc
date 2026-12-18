@@ -98,7 +98,7 @@
     "latitude": 39.1095098,
     "longitude": -94.5819913,
     "address": "City Market, River Market, Kansas City, MO 64106",
-    "website": "https://thecitymarket.org",
+    "website": "https://thecitymarketkc.org/",
     "neighborhood": "River Market",
     "created_at": "2026-01-15T18:00:00.000Z",
     "updated_at": "2026-01-15T18:00:00.000Z"
@@ -224,6 +224,7 @@
     "latitude": 39.0913444,
     "longitude": -94.5809785,
     "address": "1809 Grand Boulevard, Kansas City, MO 64108",
+    "website": "https://greenladylounge.com/",
     "neighborhood": "Crossroads",
     "created_at": "2026-01-15T18:00:00.000Z",
     "updated_at": "2026-01-15T18:00:00.000Z"
@@ -238,6 +239,31 @@
     "address": "2100 Walnut Street, Kansas City, MO 64108",
     "website": "https://www.belgerarts.org",
     "neighborhood": "Crossroads",
+    "created_at": "2026-01-15T18:00:00.000Z",
+    "updated_at": "2026-01-15T18:00:00.000Z"
+  },
+  {
+    "id": "sample-garment-museum",
+    "title": "Historic Garment District Museum",
+    "description": "Former museum of Kansas City garment history in the Poindexter Building. The museum closed in 2024, and the collection is held by the Kansas City Museum.",
+    "category": "museum",
+    "latitude": 39.1046334,
+    "longitude": -94.588066,
+    "address": "801 Broadway Boulevard, Kansas City, MO 64105",
+    "neighborhood": "Downtown",
+    "created_at": "2026-01-15T18:00:00.000Z",
+    "updated_at": "2026-01-15T18:00:00.000Z"
+  },
+  {
+    "id": "sample-arabia",
+    "title": "Steamboat Arabia Museum",
+    "description": "Museum of cargo recovered from the steamboat Arabia. The River Market galleries closed on November 30, 2026.",
+    "category": "museum",
+    "latitude": 39.1094408,
+    "longitude": -94.5814477,
+    "address": "400 Grand Boulevard, Kansas City, MO 64106",
+    "website": "https://www.1856.com/",
+    "neighborhood": "River Market",
     "created_at": "2026-01-15T18:00:00.000Z",
     "updated_at": "2026-01-15T18:00:00.000Z"
   }

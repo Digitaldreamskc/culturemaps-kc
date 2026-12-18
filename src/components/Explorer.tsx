@@ -9,7 +9,10 @@ import LocationDetail from '@/components/LocationDetail';
 import LocationList from '@/components/LocationList';
 import { CATEGORIES, categoryLabel, isLocationCategory } from '@/lib/categories';
 import { fetchMapLocations } from '@/lib/locations';
+import { getNeighborhoodStories, getRegisterLocations } from '@/lib/sample-data';
 import { LocationCategory, MapLocation } from '@/types/database';
+
+type CivicFilter = 'funding' | 'risk' | 'register' | null;
 
 function motionBehavior(): ScrollBehavior {
   if (typeof window === 'undefined') return 'auto';
@@ -31,7 +34,12 @@ export default function Explorer() {
 
   const categoryParam = searchParams.get('category');
   const category = categoryParam && isLocationCategory(categoryParam) ? categoryParam : null;
+  const civicParam = searchParams.get('civic');
+  const civic: CivicFilter =
+    civicParam === 'funding' || civicParam === 'risk' || civicParam === 'register' ? civicParam : null;
+  const storiesOpen = searchParams.get('stories') === '1';
   const selectedId = searchParams.get('place');
+  const stories = getNeighborhoodStories();
 
   useEffect(() => {
     let cancelled = false;
@@ -95,17 +103,25 @@ export default function Explorer() {
     });
   }, [locations, query]);
 
+  const registerPlaces = useMemo(() => getRegisterLocations(), []);
+  const civicBase = civic === 'register' ? registerPlaces : searched;
+  const civicFiltered =
+    civic === 'funding'
+      ? civicBase.filter((location) => (location.funding?.length ?? 0) > 0)
+      : civic === 'risk'
+        ? civicBase.filter((location) => Boolean(location.atRisk))
+        : civicBase;
   const counts = useMemo(() => {
     return CATEGORIES.reduce(
       (accumulator, item) => {
-        accumulator[item.value] = searched.filter((location) => location.category === item.value).length;
+        accumulator[item.value] = civicFiltered.filter((location) => location.category === item.value).length;
         return accumulator;
       },
       {} as Record<LocationCategory, number>
     );
-  }, [searched]);
+  }, [civicFiltered]);
 
-  const filtered = category ? searched.filter((location) => location.category === category) : searched;
+  const filtered = category && civic !== 'register' ? civicFiltered.filter((location) => location.category === category) : civicFiltered;
   const selected = filtered.find((location) => location.id === selectedId) ?? null;
 
   useEffect(() => {
@@ -236,9 +252,79 @@ export default function Explorer() {
                   <CategoryFilter
                     selectedCategory={category}
                     counts={counts}
-                    total={searched.length}
+                    total={civicFiltered.length}
                     onCategoryChange={(next) => replaceParams({ category: next, place: null })}
                   />
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filter by civic record">
+                  {[
+                    { id: 'funding', label: 'Public funding' },
+                    { id: 'risk', label: 'Places at risk' },
+                    { id: 'register', label: 'National Register' },
+                  ].map((item) => {
+                    const selectedFilter = civic === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-pressed={selectedFilter}
+                        onClick={() =>
+                          replaceParams({
+                            civic: selectedFilter ? null : item.id,
+                            category: item.id === 'register' ? null : category,
+                            place: null,
+                            stories: null,
+                          })
+                        }
+                        className={`rounded-full px-3 py-1.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine ${
+                          selectedFilter ? 'bg-pine text-foam' : 'bg-white text-ink ring-1 ring-mist hover:bg-paper'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    aria-pressed={storiesOpen}
+                    onClick={() => replaceParams({ stories: storiesOpen ? null : '1', place: null })}
+                    className={`rounded-full px-3 py-1.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine ${
+                      storiesOpen ? 'bg-pine text-foam' : 'bg-white text-ink ring-1 ring-mist hover:bg-paper'
+                    }`}
+                  >
+                    Neighborhood stories
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {storiesOpen && !selected && (
+              <div id="neighborhood-stories" className="panel max-h-[min(58vh,520px)] overflow-y-auto p-4">
+                <h2 className="font-serif text-2xl">Neighborhood stories</h2>
+                <p className="mt-2 text-sm leading-6 text-ink/70">
+                  Short notes drawn from public oral history collections. These are collection summaries, not new interviews.
+                </p>
+                <div className="mt-4 space-y-4">
+                  {stories.map((story) => (
+                    <article key={story.id} className="rounded-2xl bg-paper px-3 py-3">
+                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-pine">{story.neighborhood}</p>
+                      <h3 className="mt-1 font-serif text-lg text-ink">{story.title}</h3>
+                      <p className="mt-2 text-sm leading-6 text-ink/80">{story.summary}</p>
+                      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+                        {story.links.map((link) => (
+                          <a
+                            key={link.url}
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm font-semibold text-pine underline-offset-2 hover:underline"
+                          >
+                            {link.label}
+                          </a>
+                        ))}
+                      </div>
+                    </article>
+                  ))}
                 </div>
               </div>
             )}
